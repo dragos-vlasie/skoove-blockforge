@@ -1,7 +1,7 @@
 {
   "tenantId": "skoove-client",
   "siteId": "main",
-  "releaseId": "WyIxIiwiMjAyNi0xMi0xMSAxNTozMToxNi44MDQ2NzUiXQ-layout-v2",
-  "sha256": "b38418710d1c432c9d70b53283ea9fa399c9acb452fcad216dc08bfbc954a97d",
-  "bytes": 4946368
+  "releaseId": "WyIxIiwiMjAyNi0xMi0xMSAxNTozMToxNi44MDQ2NzUiXQ-piano-history-v1",
+  "sha256": "ed1a08331b00842140a58f2099b967b4d3a52816d83883b2099533c769008810",
+  "bytes": 4946282
 }
