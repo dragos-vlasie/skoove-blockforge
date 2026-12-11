@@ -1,5 +1,5 @@
 import type { PublishedPageProps } from "@blox-cms/sdk/next";
-import { site } from "../../src/blox";
+import { loadShareRoute } from "../../src/published-share";
 import { renderRoute, publicRuntimeFingerprint } from "../../.blox/runtime";
 
 export const dynamic = "force-static";
@@ -8,7 +8,7 @@ export const dynamicParams = true;
 export function generateStaticParams() { return [{ slug: [] as string[] }]; }
 
 export async function GET(_request: Request, { params }: PublishedPageProps) {
-  const result = await site.loadHttpRoute(params);
+  const result = await loadShareRoute(params);
   if (result?.redirect) return new Response(null, { status: result.redirect.status, headers: { location: result.redirect.url } });
   const route = result?.route;
   if (!route) return new Response(

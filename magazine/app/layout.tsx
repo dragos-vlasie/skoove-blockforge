@@ -1,9 +1,9 @@
 import "../src/styles.css";
 import { getContentLocale, getLocaleDirection } from "@blox-cms/sdk";
-import { site } from "../src/blox";
+import { getShareSnapshot } from "../src/published-share";
 export const metadata = { title: "Blox website" };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const graph = await site.getOptionalContent("/");
-  const locale = graph ? getContentLocale(undefined, graph.site) : "en";
-  return <html lang={locale} dir={graph ? getLocaleDirection(graph.site, locale) : "ltr"}><body>{children}</body></html>;
+  const { graph } = await getShareSnapshot();
+  const locale = getContentLocale(undefined, graph.site);
+  return <html lang={locale} dir={getLocaleDirection(graph.site, locale)}><body>{children}</body></html>;
 }

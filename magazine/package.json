@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "blox-generate-extensions && blox-build-public --inline-fonts",
     "dev": "next dev",
-    "prebuild": "blox-generate-extensions && blox-build-public --inline-fonts",
+    "prebuild": "node scripts/fetch-published-snapshot.mjs && blox-generate-extensions && blox-build-public --inline-fonts",
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "blox-generate-extensions && blox-build-public --inline-fonts && tsc --noEmit",

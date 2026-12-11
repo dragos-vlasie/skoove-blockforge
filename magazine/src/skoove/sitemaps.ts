@@ -1,16 +1,13 @@
-import { createBloxSite } from "@blox-cms/sdk/next";
-
-const site = createBloxSite();
+import { getShareSitemap, getShareSnapshot } from "../published-share";
 const namespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
 const xml = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const response = (body: string) => new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${body}`, { headers: { "content-type": "application/xml; charset=utf-8" } });
 const lastmod = (value?: Date | string) => value ? `<lastmod>${new Date(value).toISOString()}</lastmod>` : "";
 
 async function entries(type: "post" | "page") {
-  const records = await site.sitemap(type);
+  const records = await getShareSitemap(type);
   if (type !== "post") return records;
-  const graph = await site.getOptionalRouteIndex();
-  if (!graph) return records;
+  const { graph } = await getShareSnapshot();
   const homes = new Set(graph.pages.flatMap((page) => page.slug === "/" && page.status === "published" && page.path
     ? [new URL(page.path, graph.site.siteUrl).href]
     : []));
@@ -22,8 +19,7 @@ export async function magazineSitemap(type: "post" | "page") {
 }
 
 export async function magazineSitemapIndex() {
-  const graph = await site.getOptionalRouteIndex();
-  if (!graph) return new Response(null, { status: 404 });
+  const { graph } = await getShareSnapshot();
   const root = graph.site.siteUrl.replace(/\/+$/, "");
   const groups = await Promise.all((["post", "page"] as const).map(async (type) => {
     const records = await entries(type);

@@ -5,6 +5,7 @@ if (mediaOrigin.protocol !== "https:" || mediaOrigin.username || mediaOrigin.pas
 }
 const config: NextConfig = {
   trailingSlash: true,
+  outputFileTracingIncludes: { "/*": ["./content/published.json.gz"] },
   async headers() {
     return [{
       source: "/:path*",
