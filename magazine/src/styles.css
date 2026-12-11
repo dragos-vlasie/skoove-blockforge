@@ -17,8 +17,20 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
   @apply max-w-[50.625rem];
 }
 
-[data-article-header]:not(:has(> figure)) h1 {
-  @apply mt-0 text-start text-[2rem] leading-tight md:text-[2.3125rem];
+[data-article-header]:not(:has(> figure)) {
+  @apply pt-3 sm:pt-6;
+
+  h1 {
+    @apply mt-0 text-start text-[2rem] font-bold leading-tight md:text-[2.3125rem];
+  }
+
+  nav {
+    @apply mb-4 hidden md:block;
+  }
+
+  > div figure {
+    @apply mt-4;
+  }
 }
 
 [data-article-header]:not(:has(> figure)) h1 + div {
@@ -30,7 +42,7 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
 }
 
 [data-article-body] [data-article-text] > div h2 {
-  @apply text-[1.5625rem] leading-tight md:text-[2.125rem];
+  @apply text-[1.5625rem] leading-tight md:text-[1.75rem];
 }
 
 [data-article-body] [data-article-text] > div h3 {
@@ -38,5 +50,40 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
 }
 
 [data-article-body] [data-article-text] > div p {
-  @apply leading-[1.7];
+  @apply text-lg leading-[1.5];
+}
+
+/* Keep the sticky sidebar beside the header and body when the row can hold both. */
+article:has(> [data-article-header]):not(:has(> [data-article-header] > figure)) {
+  --site-background: #fcfcfc;
+}
+
+@media (width >= 80rem) {
+  article:has(> :is([data-article-header]:first-child, div:first-child + [data-article-header])):not(:has(> [data-article-header] > figure)):has(> div > [data-article-body] + [data-article-sidebar]:not([class~="lg:col-start-1"]) [data-skoove-promotion="sidebar"]) {
+    display: grid;
+    grid-template-columns: minmax(2rem, calc((100% - 70rem) / 2)) minmax(0, 50.625rem) clamp(2.375rem, 5.2vw, 4.6875rem) minmax(0, 18.4375rem) minmax(2rem, 1fr);
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    > [data-article-header] {
+      @apply px-0 pt-4;
+      grid-area: 2 / 2;
+    }
+
+    > div:has(> [data-article-body]) {
+      display: contents;
+    }
+
+    > div > [data-article-body] {
+      @apply pb-12 pt-4;
+      grid-area: 3 / 2;
+    }
+
+    > div > [data-article-sidebar] {
+      @apply top-24 mt-14 self-start;
+      grid-area: 2 / 4 / 4;
+    }
+  }
 }

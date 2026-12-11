@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "skoove-magazine",
   "name": "Skoove Magazine",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "blocks": [
     {
       "type": "CUSTOM:SKOOVE_HEADER",
@@ -317,6 +317,7 @@
       "publicRender": { "mode": "static" },
       "fields": [
         { "id": "title", "label": "Heading", "type": "text" },
+        { "id": "desktopOnly", "label": "Show on desktop only", "type": "boolean" },
         { "id": "topic", "label": "Campaign label", "type": "text" },
         { "id": "description", "label": "Description", "type": "textarea" },
         { "id": "image", "label": "Image", "type": "image" },
@@ -343,6 +344,7 @@
       "publicRender": { "mode": "static" },
       "fields": [
         { "id": "title", "label": "Heading", "type": "text" },
+        { "id": "desktopOnly", "label": "Show on desktop only", "type": "boolean" },
         { "id": "topic", "label": "Campaign label", "type": "text" },
         { "id": "description", "label": "Description", "type": "textarea" },
         { "id": "image", "label": "Image", "type": "image" },

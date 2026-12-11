@@ -11,6 +11,7 @@ type PromotionContent = {
   imageWidth?: number;
   imageHeight?: number;
   framing?: "natural" | "close";
+  desktopOnly?: boolean;
   background?: string;
   style?: "dark" | "light" | "slim";
   buttonLabel?: string;
@@ -54,10 +55,12 @@ export default function SkoovePromotion({ block, content }: { block: { type: str
   const top = block.type === "CUSTOM:SKOOVE_TOP_BANNER";
   const sidebar = block.type === "CUSTOM:SKOOVE_SIDEBAR";
   const bottom = block.type === "CUSTOM:SKOOVE_BOTTOM_BANNER";
+  const inline = !top && !sidebar && !bottom;
   const compact = top && content.style === "slim";
+  const visibility = content.desktopOnly ? "hidden md:block" : "";
   const dark = content.style === "dark";
   const button = { label: content.buttonLabel || "", href: content.buttonHref || "", newTab: content.buttonNewTab };
-  const buttonClass = `!inline-flex min-h-11 flex-wrap items-center justify-center gap-2 bg-[#e27b4b] px-4 py-2 text-center text-sm font-bold !text-[#0b1e1f] !no-underline hover:bg-[#cb6a3d] ${compact ? "rounded-full" : sidebar ? "w-full" : "rounded-xl"}`;
+  const buttonClass = `!inline-flex min-h-11 flex-wrap items-center justify-center gap-2 bg-[#e27b4b] px-4 py-2 text-center font-bold !text-[#0b1e1f] !no-underline hover:bg-[#cb6a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1e1f] ${compact ? "rounded-full text-sm" : sidebar ? "min-h-12 w-full" : "min-h-12 rounded-xl"}`;
   const configuredBackground = content.background;
   const background = configuredBackground && /^#[\da-f]{6}$/i.test(configuredBackground)
     ? configuredBackground
@@ -71,15 +74,15 @@ export default function SkoovePromotion({ block, content }: { block: { type: str
   } as CSSProperties;
   const picture = content.image && <ResponsiveImage data-cms-field="image" src={content.image} alt={content.imageAlt ?? ""}
     width={content.imageWidth || undefined} height={content.imageHeight || undefined}
-    sizes={sidebar ? "(min-width: 1024px) 288px, 100vw" : compact ? "44px" : "(min-width: 768px) 320px, 100vw"}
-    className={compact ? "size-9 shrink-0 object-contain md:size-11" : `block h-auto w-full ${dark ? "aspect-[6/5] h-full object-cover" : "object-contain"} ${dark && content.framing === "close" ? "scale-125" : ""}`}
+    sizes={sidebar ? "(min-width: 1024px) 295px, calc(100vw - 44px)" : compact ? "44px" : "(min-width: 1100px) 270px, (min-width: 768px) 32vw, calc(100vw - 44px)"}
+    className={compact ? "size-9 shrink-0 object-contain md:size-11" : `block h-auto w-full ${dark ? "h-full object-cover" : "object-contain"} ${dark && inline ? "@min-[600px]:absolute @min-[600px]:inset-0" : ""} ${dark && content.framing === "close" ? "scale-125" : ""}`}
     loading="lazy" decoding="async" />;
   const reassurance = content.reassurance && <p className={`!m-0 flex items-center gap-1.5 !text-[var(--promotion-secondary)] ${compact ? "text-xs" : "text-sm"}`}>
     {content.icon && <span data-cms-field="icon" aria-hidden="true" className="inline-grid size-4 shrink-0 place-items-center rounded-full bg-[#2ec39f] text-[10px] text-[#0b1e1f]">{content.icon}</span>}
     <span data-cms-field="reassurance">{content.reassurance}</span>
   </p>;
 
-  if (compact) return <section data-skoove-promotion="top" className="bg-[var(--promotion-bg)] px-4 py-2 text-[var(--promotion-text)]" style={style}>
+  if (compact) return <section data-skoove-promotion="top" className={`bg-[var(--promotion-bg)] px-4 py-2 text-[var(--promotion-text)] ${visibility}`} style={style}>
     <div className="mx-auto flex min-h-12 max-w-[77.5rem] flex-wrap items-center justify-center gap-x-3 gap-y-2">
       {picture}
       {content.title && <strong data-cms-field="title" className="text-base leading-tight">{content.title}</strong>}
@@ -90,10 +93,10 @@ export default function SkoovePromotion({ block, content }: { block: { type: str
   </section>;
 
   const placement = top ? "top" : sidebar ? "sidebar" : bottom ? "bottom" : "inline";
-  return <section data-skoove-promotion={placement} className={`not-prose ${bottom ? "mx-auto my-8 w-full max-w-[77.5rem] px-4" : top || sidebar ? "" : "my-7"}`}>
-    <div style={style} className={`relative overflow-hidden bg-[var(--promotion-bg)] ${top ? "" : "rounded-[20px]"} text-[var(--promotion-text)] ${!sidebar && picture ? "grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-stretch" : ""}`}>
-      {picture && <div className={dark ? "relative overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:bg-gradient-to-b after:from-transparent after:from-55% after:to-[var(--promotion-bg)]" : "overflow-hidden"}>{picture}</div>}
-      <div className="grid min-w-0 content-center justify-items-start gap-3 p-5 sm:p-6">
+  return <section data-skoove-promotion={placement} className={`not-prose ${visibility} ${bottom ? "mx-auto my-8 w-full max-w-[77.5rem] px-4" : inline ? "@container my-7" : ""}`}>
+    <div style={style} className={`relative overflow-hidden bg-[var(--promotion-bg)] ${top ? "" : "rounded-[20px]"} text-[var(--promotion-text)] ${inline && picture ? "grid @min-[600px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : ""} ${!inline && !sidebar && picture ? "grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""}`}>
+      {picture && <div className={`relative overflow-hidden ${dark ? "after:pointer-events-none after:absolute after:inset-0 after:bg-linear-to-b after:from-transparent after:from-55% after:to-[var(--promotion-bg)]" : ""} ${dark && inline ? "aspect-[2/1] @min-[600px]:aspect-auto @min-[600px]:min-h-44 @min-[600px]:after:bg-linear-to-r" : dark ? "aspect-[6/5]" : ""}`}>{picture}</div>}
+      <div className="grid min-w-0 content-center justify-items-start gap-3 p-[22px]">
         {content.topic && <p data-cms-field="topic" className="!m-0 w-fit rounded-full bg-[#2ec39f] px-2.5 py-1 text-xs font-bold !text-[#103133]">{content.topic}</p>}
         {content.title && <h2 data-cms-field="title" className="!m-0 text-2xl font-black leading-tight !text-inherit">{content.title}</h2>}
         {content.description && <p data-cms-field="description" className="!m-0 text-base leading-snug !text-[var(--promotion-secondary)]">{content.description}</p>}
@@ -102,8 +105,8 @@ export default function SkoovePromotion({ block, content }: { block: { type: str
           <span data-cms-field={`features.${index}.text`}>{feature.text}</span>
         </li>)}</ul>}
         <ActionLink action={button} field="buttonLabel" className={buttonClass} />
-        {reassurance}
         {content.ends && <p data-cms-field="ends" className="!m-0 text-xs !text-[var(--promotion-secondary)]">{content.ends}</p>}
+        {reassurance}
         {content.offerTitle && <h3 data-cms-field="offerTitle" className="!m-0 text-lg font-bold !text-inherit">{content.offerTitle}</h3>}
         {content.offerDescription && <p data-cms-field="offerDescription" className="!m-0 text-sm !text-[var(--promotion-secondary)]">{content.offerDescription}</p>}
         {content.links?.map((link, index) => <ActionLink key={index} action={link} field={`links.${index}.label`} className={buttonClass} />)}
