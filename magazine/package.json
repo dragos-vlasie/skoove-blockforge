@@ -1,0 +1,36 @@
+{
+  "name": "skoove-magazine-release-review",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "blox-generate-extensions && blox-build-public --inline-fonts",
+    "dev": "next dev",
+    "prebuild": "blox-generate-extensions && blox-build-public --inline-fonts",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "blox-generate-extensions && blox-build-public --inline-fonts && tsc --noEmit",
+    "audit:performance": "blox-audit-site"
+  },
+  "dependencies": {
+    "@blox-cms/sdk": "file:vendor/blox-cms-sdk-0.2.2.tgz",
+    "next": "16.4.3",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "@blox-cms/preview": "file:vendor/blox-cms-preview-0.1.2.tgz"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.0",
+    "@tailwindcss/typography": "^0.5.19",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.2.4",
+    "@types/react-dom": "^19.2.3",
+    "tailwindcss": "^4.3.0",
+    "typescript": "~5.8.2",
+    "lighthouse": "13.4.1",
+    "chrome-launcher": "1.2.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

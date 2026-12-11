@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "id": "skoove-magazine",
+  "name": "Skoove Magazine",
+  "version": "1.1.0",
+  "blocks": [
+    {
+      "type": "CUSTOM:SKOOVE_HEADER",
+      "label": "Magazine header",
+      "category": "Navigation",
+      "viewModule": "src/skoove/Header",
+      "defaultContent": {  },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "static" },
+      "fields": [
+        { "id": "logo", "label": "Logo", "type": "image" },
+        { "id": "home", "label": "Homepage", "type": "url" },
+        { "id": "menuTitle", "label": "Menu label", "type": "text" },
+        { "id": "startLabel", "label": "Start button", "type": "text" },
+        { "id": "startHref", "label": "Start link", "type": "url" },
+        { "id": "premiumLabel", "label": "Premium button", "type": "text" },
+        { "id": "premiumHref", "label": "Premium link", "type": "url" },
+        { "id": "socialLabel", "label": "Social links heading", "type": "text" },
+        { "id": "socialIcons", "label": "Social links", "type": "repeater", "addLabel": "Add social link", "defaultItem": {"href": "", "src": "", "alt": "", "width": 0, "height": 0}, "fields": [
+          { "id": "href", "label": "Link", "type": "url" },
+          { "id": "src", "label": "Image", "type": "image" },
+          { "id": "alt", "label": "Image description", "type": "text" },
+          { "id": "width", "label": "Width", "type": "number" },
+          { "id": "height", "label": "Height", "type": "number" }
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_FOOTER",
+      "label": "Magazine footer",
+      "category": "Navigation",
+      "viewModule": "src/skoove/Footer",
+      "defaultContent": {  },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "static" },
+      "fields": [
+        { "id": "logo", "label": "Logo", "type": "image" },
+        { "id": "tagline", "label": "Tagline", "type": "text" },
+        { "id": "copyright", "label": "Copyright", "type": "text" },
+        { "id": "home", "label": "Logo link", "type": "url" },
+        { "id": "regionText", "label": "Funding note", "type": "text" },
+        { "id": "regionLogo", "label": "Funding logo", "type": "image" },
+        { "id": "regionLogoAlt", "label": "Funding logo description", "type": "text" },
+        { "id": "storeBadges", "label": "App store badges", "type": "repeater", "addLabel": "Add store badge", "defaultItem": {"href": "", "src": "", "alt": "", "width": 0, "height": 0}, "fields": [
+          { "id": "href", "label": "Link", "type": "url" },
+          { "id": "src", "label": "Image", "type": "image" },
+          { "id": "alt", "label": "Image description", "type": "text" },
+          { "id": "width", "label": "Width", "type": "number" },
+          { "id": "height", "label": "Height", "type": "number" }
+        ] },
+        { "id": "socialIcons", "label": "Social links", "type": "repeater", "addLabel": "Add social link", "defaultItem": {"href": "", "src": "", "alt": "", "width": 0, "height": 0}, "fields": [
+          { "id": "href", "label": "Link", "type": "url" },
+          { "id": "src", "label": "Image", "type": "image" },
+          { "id": "alt", "label": "Image description", "type": "text" },
+          { "id": "width", "label": "Width", "type": "number" },
+          { "id": "height", "label": "Height", "type": "number" }
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_CHART",
+      "label": "Research chart",
+      "category": "Media",
+      "viewModule": "src/skoove/Chart",
+      "defaultContent": { "title": "", "description": "", "src": "", "height": 520 },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "island", "props": "content" },
+      "fields": [
+        { "id": "title", "label": "Title", "type": "text" },
+        { "id": "description", "label": "Chart description", "type": "text" },
+        { "id": "src", "label": "Datawrapper URL", "type": "url" },
+        { "id": "height", "label": "Initial height", "type": "number" }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_VOUCHER",
+      "label": "Gift voucher checkout",
+      "category": "Forms",
+      "viewModule": "src/skoove/Voucher",
+      "defaultContent": { "title": "", "accounts": [], "currencyLabel": "", "languageLabel": "" },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "island", "props": "content" },
+      "fields": [
+        { "id": "title", "label": "Heading", "type": "text" },
+        { "id": "currencyLabel", "label": "Currency label", "type": "text" },
+        { "id": "languageLabel", "label": "Language label", "type": "text" },
+        { "id": "accounts", "label": "Gift Up accounts", "type": "repeater", "addLabel": "Add account", "defaultItem": {"account": "", "currency": "", "language": "", "productId": "", "groupId": ""}, "fields": [
+          { "id": "account", "label": "Public account ID", "type": "text" },
+          { "id": "currency", "label": "Currency code", "type": "text" },
+          { "id": "language", "label": "Language code", "type": "text" },
+          { "id": "productId", "label": "Product ID", "type": "text" },
+          { "id": "groupId", "label": "Group ID", "type": "text" }
+        ] },
+        { "id": "currency", "label": "Currency choices", "type": "repeater", "addLabel": "Add currency", "defaultItem": {"value": "", "label": ""}, "fields": [
+          { "id": "value", "label": "Value", "type": "text" },
+          { "id": "label", "label": "Label", "type": "text" }
+        ] },
+        { "id": "languages", "label": "Language choices", "type": "repeater", "addLabel": "Add language", "defaultItem": {"value": "", "label": ""}, "fields": [
+          { "id": "value", "label": "Value", "type": "text" },
+          { "id": "label", "label": "Label", "type": "text" }
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_SONG_FINDER",
+      "label": "Piano song finder",
+      "category": "Interactive",
+      "viewModule": "src/skoove/SongFinder",
+      "defaultContent": { "title": "", "moreLabel": "", "groups": [], "cards": [], "options": [], "tiles": [] },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "island", "props": "content" },
+      "fields": [
+        { "id": "title", "label": "Heading", "type": "text" },
+        { "id": "moreLabel", "label": "Show all songs button", "type": "text" },
+        { "id": "headingId", "label": "Heading anchor", "type": "text" },
+        { "id": "lessLabel", "label": "Show fewer songs button", "type": "text" },
+        { "id": "resultsLabel", "label": "Results text", "type": "text" },
+        { "id": "tiles", "label": "Filter tiles", "type": "repeater", "addLabel": "Add tile", "defaultItem": {"value": "", "label": "", "count": ""}, "fields": [
+          { "id": "value", "label": "Value", "type": "text" },
+          { "id": "label", "label": "Label", "type": "text" },
+          { "id": "count", "label": "Count label", "type": "text" }
+        ] },
+        { "id": "options", "label": "Filter choices", "type": "repeater", "addLabel": "Add filter choice", "defaultItem": {"filter": "", "value": "", "label": ""}, "fields": [
+          { "id": "filter", "label": "Filter name", "type": "text" },
+          { "id": "value", "label": "Value", "type": "text" },
+          { "id": "label", "label": "Label", "type": "text" }
+        ] },
+        { "id": "cards", "label": "Song links", "type": "repeater", "addLabel": "Add song link", "defaultItem": {"href": "", "title": "", "description": "", "linkText": ""}, "fields": [
+          { "id": "href", "label": "Link", "type": "url" },
+          { "id": "title", "label": "Song title", "type": "text" },
+          { "id": "description", "label": "Description", "type": "text" },
+          { "id": "linkText", "label": "Link label", "type": "text" }
+        ] },
+        { "id": "groups", "label": "Song groups", "type": "repeater", "addLabel": "Add group", "defaultItem": {"title": "", "description": "", "category": "", "songs": []}, "fields": [
+          { "id": "title", "label": "Group heading", "type": "text" },
+          { "id": "description", "label": "Group description", "type": "textarea" },
+          { "id": "category", "label": "Group key", "type": "text" },
+          { "id": "songs", "label": "Songs", "type": "repeater", "addLabel": "Add song", "defaultItem": {"id": "", "title": "", "genre": "", "level": "", "hands": "", "meta": "", "description": "", "video": "", "poster": "", "videoLabel": "", "tutorialText": "", "tutorialHref": "", "instructions": []}, "fields": [
+            { "id": "id", "label": "Song anchor", "type": "text" },
+            { "id": "title", "label": "Song title", "type": "text" },
+            { "id": "genre", "label": "Style", "type": "text" },
+            { "id": "level", "label": "Level", "type": "text" },
+            { "id": "hands", "label": "Hand position", "type": "text" },
+            { "id": "meta", "label": "Song details", "type": "text" },
+            { "id": "description", "label": "Description", "type": "textarea" },
+            { "id": "video", "label": "YouTube ID", "type": "text" },
+            { "id": "poster", "label": "Video poster", "type": "image" },
+            { "id": "videoLabel", "label": "Video label", "type": "text" },
+            { "id": "tutorialText", "label": "Tutorial label", "type": "text" },
+            { "id": "tutorialHref", "label": "Tutorial link", "type": "url" },
+            { "id": "instructions", "label": "Instructions", "type": "repeater", "addLabel": "Add instruction", "defaultItem": {"text": ""}, "fields": [
+              { "id": "text", "label": "Instruction", "type": "textarea" }
+            ] }
+          ] }
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_STUDY",
+      "label": "Research country controls",
+      "category": "Interactive",
+      "viewModule": "src/skoove/Study",
+      "defaultContent": { "title": "", "description": "" },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "island", "props": "content" },
+      "fields": [
+        { "id": "title", "label": "Heading", "type": "text" },
+        { "id": "description", "label": "Description", "type": "textarea" },
+        { "id": "countryLabel", "label": "Country selector label", "type": "text" },
+        { "id": "searchLabel", "label": "Search label", "type": "text" },
+        { "id": "countLabel", "label": "Results label", "type": "text" },
+        { "id": "statColumns", "label": "Country statistics labels", "type": "repeater", "addLabel": "Add statistic label", "defaultItem": {"label": ""}, "fields": [
+          { "id": "label", "label": "Label", "type": "text" }
+        ] },
+        { "id": "countries", "label": "Countries", "type": "repeater", "addLabel": "Add country", "defaultItem": {"c": "", "f": "", "rank": 0, "idx": 0, "rate": 0, "top": "", "reason": "", "instrumentName": "", "instrumentShare": 0, "instrumentThin": false, "mix": []}, "fields": [
+          { "id": "c", "label": "Country", "type": "text" },
+          { "id": "f", "label": "Flag", "type": "text" },
+          { "id": "rank", "label": "Rank", "type": "number" },
+          { "id": "idx", "label": "Index", "type": "number" },
+          { "id": "rate", "label": "Rate", "type": "number" },
+          { "id": "top", "label": "Top instrument", "type": "text" },
+          { "id": "reason", "label": "Ranking note", "type": "text" },
+          { "id": "instrumentName", "label": "National instrument", "type": "text" },
+          { "id": "instrumentShare", "label": "National instrument share", "type": "number" },
+          { "id": "instrumentThin", "label": "Thin data", "type": "boolean" },
+          { "id": "mix", "label": "Instrument shares", "type": "repeater", "addLabel": "Add instrument", "defaultItem": {"name": "", "value": 0}, "fields": [
+            { "id": "name", "label": "Instrument", "type": "text" },
+            { "id": "value", "label": "Percentage", "type": "number" }
+          ] }
+        ] },
+        { "id": "columns", "label": "Table columns", "type": "repeater", "addLabel": "Add column", "defaultItem": {"title": "", "note": "", "numeric": false}, "fields": [
+          { "id": "title", "label": "Column title", "type": "text" },
+          { "id": "note", "label": "Column note", "type": "text" },
+          { "id": "numeric", "label": "Sort numerically", "type": "boolean" }
+        ] },
+        { "id": "rows", "label": "Table rows", "type": "repeater", "addLabel": "Add row", "defaultItem": {"key": "", "barWidth": 0, "ranked": false, "cells": []}, "fields": [
+          { "id": "key", "label": "Search value", "type": "text" },
+          { "id": "barWidth", "label": "Bar width", "type": "number" },
+          { "id": "ranked", "label": "Ranked", "type": "boolean" },
+          { "id": "cells", "label": "Cells", "type": "repeater", "addLabel": "Add cell", "defaultItem": {"text": ""}, "fields": [
+            { "id": "text", "label": "Cell value", "type": "text" }
+          ] }
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_PAPERFORM",
+      "label": "Teacher contact form",
+      "category": "Forms",
+      "viewModule": "src/skoove/Paperform",
+      "defaultContent": { "title": "Contact us", "formSlug": "", "available": false },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "static" },
+      "fields": [
+        { "id": "title", "label": "Heading", "type": "text" },
+        { "id": "formSlug", "label": "Paperform ID", "type": "text" },
+        { "id": "available", "label": "Paperform is available", "type": "boolean" },
+        { "id": "unavailableText", "label": "Unavailable message", "type": "textarea" }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_TOP_BANNER",
+      "label": "Top campaign banner",
+      "category": "Campaigns",
+      "viewModule": "src/skoove/Promotion",
+      "placement": "before",
+      "defaultContent": { "title": "", "style": "slim", "image": "", "buttonLabel": "", "buttonHref": "" },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "static" },
+      "fields": [
+        { "id": "title", "label": "Heading", "type": "text" },
+        { "id": "topic", "label": "Campaign label", "type": "text" },
+        { "id": "description", "label": "Description", "type": "textarea" },
+        { "id": "image", "label": "Image", "type": "image" },
+        { "id": "imageAlt", "label": "Image description", "type": "text" },
+        { "id": "style", "label": "Style", "type": "select", "options": [{"label": "Dark photo", "value": "dark"},{"label": "Light", "value": "light"},{"label": "Compact strip", "value": "slim"}] },
+        { "id": "framing", "label": "Image framing", "type": "select", "options": [{"label": "Natural", "value": "natural"},{"label": "Close", "value": "close"}] },
+        { "id": "background", "label": "Background colour (hex)", "type": "text" },
+        { "id": "buttonLabel", "label": "Button label", "type": "text" },
+        { "id": "buttonHref", "label": "Button link", "type": "url" },
+        { "id": "buttonNewTab", "label": "Open button in new tab", "type": "boolean" },
+        { "id": "reassurance", "label": "Reassurance", "type": "text" },
+        { "id": "icon", "label": "Reassurance icon", "type": "text" },
+        { "id": "ends", "label": "Offer end note", "type": "text" }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_SIDEBAR",
+      "label": "Promotional sidebar",
+      "category": "Campaigns",
+      "viewModule": "src/skoove/Promotion",
+      "placement": "sidebar",
+      "defaultContent": { "title": "", "style": "dark", "image": "", "buttonLabel": "", "buttonHref": "" },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "static" },
+      "fields": [
+        { "id": "title", "label": "Heading", "type": "text" },
+        { "id": "topic", "label": "Campaign label", "type": "text" },
+        { "id": "description", "label": "Description", "type": "textarea" },
+        { "id": "image", "label": "Image", "type": "image" },
+        { "id": "imageAlt", "label": "Image description", "type": "text" },
+        { "id": "style", "label": "Style", "type": "select", "options": [{"label": "Dark photo", "value": "dark"},{"label": "Light", "value": "light"},{"label": "Compact strip", "value": "slim"}] },
+        { "id": "framing", "label": "Image framing", "type": "select", "options": [{"label": "Natural", "value": "natural"},{"label": "Close", "value": "close"}] },
+        { "id": "background", "label": "Background colour (hex)", "type": "text" },
+        { "id": "buttonLabel", "label": "Button label", "type": "text" },
+        { "id": "buttonHref", "label": "Button link", "type": "url" },
+        { "id": "buttonNewTab", "label": "Open button in new tab", "type": "boolean" },
+        { "id": "reassurance", "label": "Reassurance", "type": "text" },
+        { "id": "icon", "label": "Reassurance icon", "type": "text" },
+        { "id": "ends", "label": "Offer end note", "type": "text" },
+        { "id": "badges", "label": "App store badges", "type": "repeater", "addLabel": "Add badge", "defaultItem": {"label": "", "href": "", "image": "", "width": 0, "height": 0}, "fields": [
+          { "id": "label", "label": "Image description", "type": "text" },
+          { "id": "href", "label": "Link", "type": "url" },
+          { "id": "image", "label": "Badge image", "type": "image" },
+          { "id": "width", "label": "Width", "type": "number" },
+          { "id": "height", "label": "Height", "type": "number" }
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_ARTICLE_BANNER",
+      "label": "In-article banner",
+      "category": "Campaigns",
+      "viewModule": "src/skoove/Promotion",
+      "defaultContent": { "title": "", "style": "dark", "image": "", "buttonLabel": "", "buttonHref": "" },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "static" },
+      "fields": [
+        { "id": "title", "label": "Heading", "type": "text" },
+        { "id": "topic", "label": "Campaign label", "type": "text" },
+        { "id": "description", "label": "Description", "type": "textarea" },
+        { "id": "image", "label": "Image", "type": "image" },
+        { "id": "imageAlt", "label": "Image description", "type": "text" },
+        { "id": "style", "label": "Style", "type": "select", "options": [{"label": "Dark photo", "value": "dark"},{"label": "Light", "value": "light"},{"label": "Compact strip", "value": "slim"}] },
+        { "id": "framing", "label": "Image framing", "type": "select", "options": [{"label": "Natural", "value": "natural"},{"label": "Close", "value": "close"}] },
+        { "id": "background", "label": "Background colour (hex)", "type": "text" },
+        { "id": "buttonLabel", "label": "Button label", "type": "text" },
+        { "id": "buttonHref", "label": "Button link", "type": "url" },
+        { "id": "buttonNewTab", "label": "Open button in new tab", "type": "boolean" },
+        { "id": "reassurance", "label": "Reassurance", "type": "text" },
+        { "id": "icon", "label": "Reassurance icon", "type": "text" },
+        { "id": "ends", "label": "Offer end note", "type": "text" }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_BOTTOM_BANNER",
+      "label": "Footer campaign banner",
+      "category": "Campaigns",
+      "viewModule": "src/skoove/Promotion",
+      "placement": "after",
+      "defaultContent": { "title": "", "style": "light", "image": "", "buttonLabel": "", "buttonHref": "" },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "static" },
+      "fields": [
+        { "id": "title", "label": "Heading", "type": "text" },
+        { "id": "topic", "label": "Campaign label", "type": "text" },
+        { "id": "description", "label": "Description", "type": "textarea" },
+        { "id": "image", "label": "Image", "type": "image" },
+        { "id": "imageAlt", "label": "Image description", "type": "text" },
+        { "id": "style", "label": "Style", "type": "select", "options": [{"label": "Dark photo", "value": "dark"},{"label": "Light", "value": "light"},{"label": "Compact strip", "value": "slim"}] },
+        { "id": "framing", "label": "Image framing", "type": "select", "options": [{"label": "Natural", "value": "natural"},{"label": "Close", "value": "close"}] },
+        { "id": "background", "label": "Background colour (hex)", "type": "text" },
+        { "id": "buttonLabel", "label": "Button label", "type": "text" },
+        { "id": "buttonHref", "label": "Button link", "type": "url" },
+        { "id": "buttonNewTab", "label": "Open button in new tab", "type": "boolean" },
+        { "id": "reassurance", "label": "Reassurance", "type": "text" },
+        { "id": "icon", "label": "Reassurance icon", "type": "text" },
+        { "id": "ends", "label": "Offer end note", "type": "text" },
+        { "id": "features", "label": "Benefits", "type": "repeater", "addLabel": "Add benefit", "defaultItem": {"title": "", "text": ""}, "fields": [
+          { "id": "title", "label": "Benefit heading", "type": "text" },
+          { "id": "text", "label": "Benefit text", "type": "textarea" }
+        ] },
+        { "id": "offerTitle", "label": "Offer heading", "type": "text" },
+        { "id": "offerDescription", "label": "Offer description", "type": "text" },
+        { "id": "links", "label": "Additional buttons", "type": "repeater", "addLabel": "Add button", "defaultItem": {"label": "", "href": "", "newTab": false}, "fields": [
+          { "id": "label", "label": "Label", "type": "text" },
+          { "id": "href", "label": "Link", "type": "url" },
+          { "id": "newTab", "label": "Open in new tab", "type": "boolean" }
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_MOBILE_POPUP",
+      "label": "Mobile trial popup",
+      "shortLabel": "MP",
+      "category": "Campaigns",
+      "description": "Show a trial offer as readers scroll on mobile.",
+      "placement": "after",
+      "viewModule": "src/skoove/MobileTrialPopup",
+      "defaultContent": {
+        "enabled": true,
+        "title": "Learn piano with Skoove",
+        "description": "Start your free trial and try interactive piano lessons.",
+        "image": "",
+        "imageAlt": "",
+        "buttonLabel": "Start my free trial",
+        "buttonHref": "https://www.skoove.com/en/auth/register",
+        "dismissLabel": "Maybe later",
+        "style": "light",
+        "barTitle": "Learn piano with Skoove",
+        "barLabel": "Try free",
+        "barHref": "",
+        "barDismissLabel": "Dismiss offer",
+        "devices": "phones",
+        "progress": "30",
+        "flow": "sheet_bar",
+        "frequency": "session"
+      },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "island", "props": "content", "hydrate": "load" },
+      "fields": [
+        { "id": "enabled", "label": "Show on the published page", "type": "boolean" },
+        { "id": "title", "label": "Headline", "type": "text", "required": true },
+        { "id": "description", "label": "Description", "type": "textarea" },
+        { "id": "image", "label": "Offer image", "type": "image" },
+        { "id": "imageAlt", "label": "Image description", "type": "text" },
+        { "id": "buttonLabel", "label": "Button label", "type": "text", "required": true },
+        { "id": "buttonHref", "label": "Button link", "type": "url", "required": true },
+        { "id": "dismissLabel", "label": "Dismiss label", "type": "text" },
+        { "id": "style", "label": "Popup style", "type": "select", "options": [{"label": "Light", "value": "light"}, {"label": "Dark", "value": "dark"}] },
+        { "id": "barTitle", "label": "Compact bar headline", "type": "text" },
+        { "id": "barLabel", "label": "Compact button label", "type": "text" },
+        { "id": "barHref", "label": "Compact bar link", "type": "url", "helpText": "Uses the main link when empty. The pill opens the popup." },
+        { "id": "barDismissLabel", "label": "Accessible label for dismissing the bar", "type": "text" },
+        { "id": "devices", "label": "Show on", "type": "select", "options": [{"label": "Phones", "value": "phones"}, {"label": "Phones and tablets", "value": "phones_tablets"}] },
+        { "id": "progress", "label": "Show after reading progress", "type": "select", "options": [{"label": "20%", "value": "20"}, {"label": "30%", "value": "30"}, {"label": "50%", "value": "50"}, {"label": "70%", "value": "70"}] },
+        { "id": "flow", "label": "Popup behavior", "type": "select", "options": [{"label": "Bottom sheet, then compact bar", "value": "sheet_bar"}, {"label": "Bottom sheet only", "value": "sheet_dismiss"}, {"label": "Compact bar only", "value": "bar"}, {"label": "Pill, popup, then floating button", "value": "pill_popup_icon"}] },
+        { "id": "frequency", "label": "Remember popup state for", "type": "select", "options": [{"label": "This tab session", "value": "session"}, {"label": "24 hours", "value": "day"}, {"label": "7 days", "value": "week"}] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_EXIT_POPUP",
+      "label": "Desktop exit popup",
+      "shortLabel": "EP",
+      "category": "Campaigns",
+      "description": "Show an offer when a desktop visitor is about to leave or stops interacting.",
+      "placement": "after",
+      "viewModule": "src/skoove/DesktopExitPopup",
+      "defaultContent": {
+        "enabled": true,
+        "title": "Don’t leave empty-handed",
+        "description": "Try Skoove Premium piano lessons for free.",
+        "image": "",
+        "imageAlt": "",
+        "buttonLabel": "Start trial",
+        "buttonHref": "https://www.skoove.com/en/auth/register",
+        "dismissLabel": "Close offer",
+        "style": "light",
+        "trigger": "either",
+        "idleSeconds": 20,
+        "frequency": "browser"
+      },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "island", "props": "content", "hydrate": "load" },
+      "fields": [
+        { "id": "enabled", "label": "Show on the published page", "type": "boolean" },
+        { "id": "title", "label": "Headline", "type": "text", "required": true },
+        { "id": "description", "label": "Description", "type": "textarea" },
+        { "id": "image", "label": "Offer image", "type": "image" },
+        { "id": "imageAlt", "label": "Image description", "type": "text" },
+        { "id": "buttonLabel", "label": "Button label", "type": "text", "required": true },
+        { "id": "buttonHref", "label": "Button link", "type": "url", "required": true },
+        { "id": "dismissLabel", "label": "Dismiss label", "type": "text" },
+        { "id": "style", "label": "Popup style", "type": "select", "options": [{"label": "Light", "value": "light"}, {"label": "Dark", "value": "dark"}] },
+        { "id": "trigger", "label": "When to show", "type": "select", "options": [{"label": "Exit intent or inactivity", "value": "either"}, {"label": "Exit intent only", "value": "exit"}, {"label": "Inactivity only", "value": "idle"}] },
+        { "id": "idleSeconds", "label": "Inactivity delay in seconds", "type": "number", "helpText": "Use 5 to 120 seconds." },
+        { "id": "frequency", "label": "Show again after", "type": "select", "options": [{"label": "Once per browser", "value": "browser"}, {"label": "Next tab session", "value": "session"}, {"label": "24 hours", "value": "day"}, {"label": "7 days", "value": "week"}] }
+      ]
+    }
+  ]
+}
