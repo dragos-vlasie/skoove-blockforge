@@ -5,6 +5,12 @@ if (mediaOrigin.protocol !== "https:" || mediaOrigin.username || mediaOrigin.pas
 }
 const config: NextConfig = {
   trailingSlash: true,
+  async headers() {
+    return [{
+      source: "/:path*",
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+    }];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75],

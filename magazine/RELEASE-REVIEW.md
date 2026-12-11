@@ -1,16 +1,16 @@
-# Skoove Magazine full preview
+# Skoove Magazine share site
 
-This standalone Vercel app serves the full `/blog/` route tree. Its matching Blox transfer includes separate public and draft graphs, media bytes and checksums, and the Skoove 1.1.0 block manifest. Use the full release package for content and media staging.
+This standalone Vercel app serves the `/blog/` route tree from `skoove-client/main`. Its matching Blox transfer includes separate public and draft graphs, scoped image files, and the Skoove 1.1.0 block manifest.
 
-## Preview configuration
+## Configuration
 
-- Use a separate, access-protected Vercel project or preview environment for the imported magazine. Set the build root to `magazine/`, select Node 24, and run `npm ci` and `npm run build`.
-- Point `BLOCKFORGE_CONTENT_API_URL` at the hosted Blox API. Set `CMS_TENANT_ID=skoove` and `CMS_SITE_ID=magazine-preview` for the isolated content workspace. Use server-managed preview and revalidation secrets. See `.env.example`.
-- Publish the reviewed preview graph in the staging workspace. Keep drafts in the draft snapshot. Register the corresponding hosted render URL for the visual editor. Check authorization, preview token origin, and authenticated iframe access together.
-- Set `BLOCKFORGE_MEDIA_ORIGIN` to the approved HTTPS media host. Transfer the reviewed primary and responsive files before publication. Keep the originals and unpublished media private.
+- Use a separate Vercel project with the build root set to `magazine/`. Run `npm ci` and `npm run build`.
+- Set the content API, tenant, site, media origin, and server-side signing values from `.env.example`. Register the hosted render URL for the visual editor. Verify authorized draft preview and iframe access.
+- Transfer the primary and responsive files before publication. Keep the originals and unpublished media private. Publish the reviewed graph and keep draft content in Blox.
+- Serve the link without a Vercel sign-in prompt. Every route sends `X-Robots-Tag: noindex, nofollow`. The `robots.txt` file allows crawlers to read the public response headers.
 
-## Launch gate
+## Verification
 
-Verify the same hosted deployment, Blox publication ID, and media manifest for route and locale parity, editor save and publish, mobile and desktop interactions, media, SEO, accessibility, and the required Lighthouse runs. Review 28 approximate article CTA placements and restore the teacher contact form before the production switch. Reconcile WordPress edits made after the 10 December 2026 snapshot and account for unpublished WordPress work separately.
+Test the hosted homepage, article, localized page, draft isolation, and sample media. Verify the indexing header on those public routes. Verify the Blox release, content counts, editor controls, and preview connection against the same deployment.
 
-The `www.skoove.com` application owns the public route. Its current WordPress rewrite drops `/blog`; this client expects `/blog`. The production routing change must preserve that prefix, route magazine assets to their own origin, preserve sitemap and legacy URL behavior, and provide a rollback to WordPress. Use the Skoove review and production approval process.
+Track production checks separately. Reconcile WordPress edits made after the 10 December 2026 snapshot, review 28 approximate article CTA placements, and restore the teacher contact form. The production switch needs hosted route, locale, accessibility, and performance verification and approval through the Skoove production workflow.
