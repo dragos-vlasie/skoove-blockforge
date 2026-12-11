@@ -5,7 +5,7 @@ This standalone Vercel app serves the full `/blog/` route tree. Its matching Blo
 ## Preview configuration
 
 - Use a separate, access-protected Vercel project or preview environment for the imported magazine. Set the build root to `magazine/`, select Node 24, and run `npm ci` and `npm run build`.
-- Point `BLOCKFORGE_CONTENT_API_URL` at the hosted Blox API. Set `CMS_TENANT_ID=skoove-magazine-preview` and `CMS_SITE_ID=main` for the isolated content workspace. Use server-managed preview and revalidation secrets. See `.env.example`.
+- Point `BLOCKFORGE_CONTENT_API_URL` at the hosted Blox API. Set `CMS_TENANT_ID=skoove` and `CMS_SITE_ID=magazine-preview` for the isolated content workspace. Use server-managed preview and revalidation secrets. See `.env.example`.
 - Publish the reviewed preview graph in the staging workspace. Keep drafts in the draft snapshot. Register the corresponding hosted render URL for the visual editor. Check authorization, preview token origin, and authenticated iframe access together.
 - Set `BLOCKFORGE_MEDIA_ORIGIN` to the approved HTTPS media host. Transfer the reviewed primary and responsive files before publication. Keep the originals and unpublished media private.
 
