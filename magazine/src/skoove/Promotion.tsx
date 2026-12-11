@@ -26,6 +26,21 @@ type PromotionContent = {
   badges?: (Action & { image: string; width: number; height: number })[];
 };
 
+function luminance(hex: string) {
+  const channels = [1, 3, 5].map(offset => {
+    const channel = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+}
+
+function readableColor(background: string, preferred: string) {
+  const base = luminance(background) + 0.05;
+  const text = luminance(preferred) + 0.05;
+  if (Math.max(base, text) / Math.min(base, text) >= 4.5) return preferred;
+  return base / 0.05 >= 1.05 / base ? "#000000" : "#ffffff";
+}
+
 function ActionLink({ action, field, className }: { action: Action; field: string; className: string }) {
   if (!action.href || !action.label) return null;
   return <a data-cms-field={field} className={className} href={action.href}
@@ -42,46 +57,55 @@ export default function SkoovePromotion({ block, content }: { block: { type: str
   const compact = top && content.style === "slim";
   const dark = content.style === "dark";
   const button = { label: content.buttonLabel || "", href: content.buttonHref || "", newTab: content.buttonNewTab };
-  const buttonClass = `!inline-flex min-h-11 flex-wrap items-center justify-center gap-2 bg-[#e27b4b] px-4 py-2 text-center text-sm font-bold !text-white !no-underline hover:bg-[#cb6a3d] ${compact ? "rounded-full" : sidebar ? "w-full" : "rounded-xl"}`;
-  const background = /^#[\da-f]{6}$/i.test(content.background ?? "") ? content.background : undefined;
-  const style = { "--promotion-bg": background || (dark ? "#0b1e1f" : top ? "#cef7df" : "#e4f6ed") } as CSSProperties;
+  const buttonClass = `!inline-flex min-h-11 flex-wrap items-center justify-center gap-2 bg-[#e27b4b] px-4 py-2 text-center text-sm font-bold !text-[#0b1e1f] !no-underline hover:bg-[#cb6a3d] ${compact ? "rounded-full" : sidebar ? "w-full" : "rounded-xl"}`;
+  const configuredBackground = content.background;
+  const background = configuredBackground && /^#[\da-f]{6}$/i.test(configuredBackground)
+    ? configuredBackground
+    : dark ? "#0b1e1f" : top ? "#cef7df" : "#e4f6ed";
+  const foreground = dark ? "#ffffff" : "#103133";
+  const secondary = dark ? "#cfe0d7" : foreground;
+  const style = {
+    "--promotion-bg": background,
+    "--promotion-text": readableColor(background, foreground),
+    "--promotion-secondary": readableColor(background, secondary),
+  } as CSSProperties;
   const picture = content.image && <ResponsiveImage data-cms-field="image" src={content.image} alt={content.imageAlt ?? ""}
     width={content.imageWidth || undefined} height={content.imageHeight || undefined}
     sizes={sidebar ? "(min-width: 1024px) 288px, 100vw" : compact ? "44px" : "(min-width: 768px) 320px, 100vw"}
     className={compact ? "size-9 shrink-0 object-contain md:size-11" : `block h-auto w-full ${dark ? "aspect-[6/5] h-full object-cover" : "object-contain"} ${dark && content.framing === "close" ? "scale-125" : ""}`}
     loading="lazy" decoding="async" />;
-  const reassurance = content.reassurance && <p className={`!m-0 flex items-center gap-1.5 ${compact ? "text-xs" : "text-sm"}`}>
-    {content.icon && <span data-cms-field="icon" aria-hidden="true" className="inline-grid size-4 shrink-0 place-items-center rounded-full bg-[#2ec39f] text-[10px] text-white">{content.icon}</span>}
+  const reassurance = content.reassurance && <p className={`!m-0 flex items-center gap-1.5 !text-[var(--promotion-secondary)] ${compact ? "text-xs" : "text-sm"}`}>
+    {content.icon && <span data-cms-field="icon" aria-hidden="true" className="inline-grid size-4 shrink-0 place-items-center rounded-full bg-[#2ec39f] text-[10px] text-[#0b1e1f]">{content.icon}</span>}
     <span data-cms-field="reassurance">{content.reassurance}</span>
   </p>;
 
-  if (compact) return <section data-skoove-promotion="top" className="bg-[var(--promotion-bg)] px-4 py-2 text-[#103133]" style={style}>
+  if (compact) return <section data-skoove-promotion="top" className="bg-[var(--promotion-bg)] px-4 py-2 text-[var(--promotion-text)]" style={style}>
     <div className="mx-auto flex min-h-12 max-w-[77.5rem] flex-wrap items-center justify-center gap-x-3 gap-y-2">
       {picture}
       {content.title && <strong data-cms-field="title" className="text-base leading-tight">{content.title}</strong>}
-      {content.description && <span data-cms-field="description" className="text-xs">{content.description}</span>}
+      {content.description && <span data-cms-field="description" className="text-xs text-[var(--promotion-secondary)]">{content.description}</span>}
       <ActionLink action={button} field="buttonLabel" className={buttonClass} />
       {reassurance}
     </div>
   </section>;
 
   const placement = top ? "top" : sidebar ? "sidebar" : bottom ? "bottom" : "inline";
-  return <section data-skoove-promotion={placement} className={bottom ? "mx-auto my-8 w-full max-w-[77.5rem] px-4" : top || sidebar ? "" : "my-7"}>
-    <div style={style} className={`relative overflow-hidden bg-[var(--promotion-bg)] ${top ? "" : "rounded-[20px]"} ${dark ? "text-white" : "text-[#103133]"} ${!sidebar && picture ? "grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center" : ""}`}>
+  return <section data-skoove-promotion={placement} className={`not-prose ${bottom ? "mx-auto my-8 w-full max-w-[77.5rem] px-4" : top || sidebar ? "" : "my-7"}`}>
+    <div style={style} className={`relative overflow-hidden bg-[var(--promotion-bg)] ${top ? "" : "rounded-[20px]"} text-[var(--promotion-text)] ${!sidebar && picture ? "grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-stretch" : ""}`}>
       {picture && <div className={dark ? "relative overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:bg-gradient-to-b after:from-transparent after:from-55% after:to-[var(--promotion-bg)]" : "overflow-hidden"}>{picture}</div>}
-      <div className="grid min-w-0 justify-items-start gap-3 p-5 sm:p-6">
-        {content.topic && <p data-cms-field="topic" className="!m-0 w-fit rounded-full bg-[#2ec39f] px-2.5 py-1 text-xs font-bold text-[#103133]">{content.topic}</p>}
+      <div className="grid min-w-0 content-center justify-items-start gap-3 p-5 sm:p-6">
+        {content.topic && <p data-cms-field="topic" className="!m-0 w-fit rounded-full bg-[#2ec39f] px-2.5 py-1 text-xs font-bold !text-[#103133]">{content.topic}</p>}
         {content.title && <h2 data-cms-field="title" className="!m-0 text-2xl font-black leading-tight !text-inherit">{content.title}</h2>}
-        {content.description && <p data-cms-field="description" className="!m-0 text-base leading-snug">{content.description}</p>}
-        {!!content.features?.length && <ul className="!m-0 grid list-disc gap-2 pl-5 text-sm">{content.features.map((feature, index) => <li key={index}>
+        {content.description && <p data-cms-field="description" className="!m-0 text-base leading-snug !text-[var(--promotion-secondary)]">{content.description}</p>}
+        {!!content.features?.length && <ul className="!m-0 grid list-disc gap-2 pl-5 text-sm !text-[var(--promotion-secondary)]">{content.features.map((feature, index) => <li key={index}>
           <strong data-cms-field={`features.${index}.title`} className="!text-inherit">{feature.title}</strong>{" "}
           <span data-cms-field={`features.${index}.text`}>{feature.text}</span>
         </li>)}</ul>}
         <ActionLink action={button} field="buttonLabel" className={buttonClass} />
         {reassurance}
-        {content.ends && <p data-cms-field="ends" className="!m-0 text-xs">{content.ends}</p>}
+        {content.ends && <p data-cms-field="ends" className="!m-0 text-xs !text-[var(--promotion-secondary)]">{content.ends}</p>}
         {content.offerTitle && <h3 data-cms-field="offerTitle" className="!m-0 text-lg font-bold !text-inherit">{content.offerTitle}</h3>}
-        {content.offerDescription && <p data-cms-field="offerDescription" className="!m-0 text-sm">{content.offerDescription}</p>}
+        {content.offerDescription && <p data-cms-field="offerDescription" className="!m-0 text-sm !text-[var(--promotion-secondary)]">{content.offerDescription}</p>}
         {content.links?.map((link, index) => <ActionLink key={index} action={link} field={`links.${index}.label`} className={buttonClass} />)}
       </div>
     </div>

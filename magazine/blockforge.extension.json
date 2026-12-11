@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "skoove-magazine",
   "name": "Skoove Magazine",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "blocks": [
     {
       "type": "CUSTOM:SKOOVE_HEADER",
@@ -221,6 +221,89 @@
         { "id": "formSlug", "label": "Paperform ID", "type": "text" },
         { "id": "available", "label": "Paperform is available", "type": "boolean" },
         { "id": "unavailableText", "label": "Unavailable message", "type": "textarea" }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_ARTICLE_CONTENTS",
+      "label": "Article contents",
+      "category": "Article",
+      "viewModule": "src/skoove/ArticleContents",
+      "defaultContent": {"title": "Table of Contents", "links": []},
+      "publicData": {"version": 1},
+      "publicRender": {"mode": "static"},
+      "fields": [
+        {"id": "title", "label": "Heading", "type": "text"},
+        {"id": "links", "label": "Section links", "type": "repeater", "addLabel": "Add link", "defaultItem": {"label": "", "href": ""}, "fields": [
+          {"id": "label", "label": "Link label", "type": "text"},
+          {"id": "href", "label": "Section anchor", "type": "url"}
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_LESSON_SPLIT",
+      "label": "Lesson image and text",
+      "category": "Lessons",
+      "viewModule": "src/skoove/LessonSections",
+      "defaultContent": {"heading": "", "headingLevel": "h2", "body": "", "points": [], "badges": []},
+      "publicData": {"version": 1},
+      "publicRender": {"mode": "static"},
+      "fields": [
+        {"id": "heading", "label": "Heading", "type": "text"},
+        {"id": "headingLevel", "label": "Heading level", "type": "select", "options": [{"label": "Page title", "value": "h1"}, {"label": "Section heading", "value": "h2"}]},
+        {"id": "body", "label": "Body", "type": "textarea"},
+        {"id": "points", "label": "Key points", "type": "repeater", "addLabel": "Add point", "defaultItem": {"label": "", "text": ""}, "fields": [
+          {"id": "label", "label": "Lead text", "type": "text"},
+          {"id": "text", "label": "Text", "type": "textarea"}
+        ] },
+        {"id": "image", "label": "Image", "type": "image"},
+        {"id": "imageAlt", "label": "Image description", "type": "text"},
+        {"id": "imageWidth", "label": "Image width", "type": "number"},
+        {"id": "imageHeight", "label": "Image height", "type": "number"},
+        {"id": "mobileImage", "label": "Mobile image", "type": "image"},
+        {"id": "mobileImageAlt", "label": "Mobile image description", "type": "text"},
+        {"id": "mobileImageWidth", "label": "Mobile image width", "type": "number"},
+        {"id": "mobileImageHeight", "label": "Mobile image height", "type": "number"},
+        {"id": "imagePosition", "label": "Desktop image position", "type": "select", "options": [{"label": "Left", "value": "start"}, {"label": "Right", "value": "end"}]},
+        {"id": "tone", "label": "Background", "type": "select", "options": [{"label": "Page colour", "value": "plain"}, {"label": "Soft green", "value": "soft"}]},
+        {"id": "badges", "label": "App store badges", "type": "repeater", "addLabel": "Add badge", "defaultItem": {"src": "", "alt": "", "width": 0, "height": 0, "href": ""}, "fields": [
+          {"id": "href", "label": "App store link", "type": "url"},
+          {"id": "src", "label": "Image", "type": "image"},
+          {"id": "alt", "label": "Image description", "type": "text"},
+          {"id": "width", "label": "Width", "type": "number"},
+          {"id": "height", "label": "Height", "type": "number"}
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_LESSON_BENEFITS",
+      "label": "Lesson benefits",
+      "category": "Lessons",
+      "viewModule": "src/skoove/LessonSections",
+      "defaultContent": {"heading": "", "items": []},
+      "publicData": {"version": 1},
+      "publicRender": {"mode": "static"},
+      "fields": [
+        {"id": "heading", "label": "Accessible label", "type": "text"},
+        {"id": "items", "label": "Benefits", "type": "repeater", "addLabel": "Add benefit", "defaultItem": {"src": "", "alt": "", "width": 0, "height": 0, "text": ""}, "fields": [
+          {"id": "text", "label": "Benefit", "type": "text"},
+          {"id": "src", "label": "Image", "type": "image"},
+          {"id": "alt", "label": "Image description", "type": "text"},
+          {"id": "width", "label": "Width", "type": "number"},
+          {"id": "height", "label": "Height", "type": "number"}
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_LESSON_LINK",
+      "label": "Lesson navigation link",
+      "category": "Lessons",
+      "viewModule": "src/skoove/LessonSections",
+      "defaultContent": {"href": "", "linkLabel": ""},
+      "publicData": {"version": 1},
+      "publicRender": {"mode": "static"},
+      "fields": [
+        {"id": "linkLabel", "label": "Link label", "type": "text"},
+        {"id": "href", "label": "Link", "type": "url"}
       ]
     },
     {

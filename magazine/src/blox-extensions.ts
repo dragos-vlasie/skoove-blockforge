@@ -7,12 +7,16 @@ import ExtensionView3 from "./skoove/Voucher";
 import ExtensionView4 from "./skoove/SongFinder";
 import ExtensionView5 from "./skoove/Study";
 import ExtensionView6 from "./skoove/Paperform";
-import ExtensionView7 from "./skoove/Promotion";
-import ExtensionView8 from "./skoove/Promotion";
-import ExtensionView9 from "./skoove/Promotion";
-import ExtensionView10 from "./skoove/Promotion";
-import ExtensionView11 from "./skoove/MobileTrialPopup";
-import ExtensionView12 from "./skoove/DesktopExitPopup";
+import ExtensionView7 from "./skoove/ArticleContents";
+import ExtensionView8 from "./skoove/LessonSections";
+import ExtensionView9 from "./skoove/LessonSections";
+import ExtensionView10 from "./skoove/LessonSections";
+import ExtensionView11 from "./skoove/Promotion";
+import ExtensionView12 from "./skoove/Promotion";
+import ExtensionView13 from "./skoove/Promotion";
+import ExtensionView14 from "./skoove/Promotion";
+import ExtensionView15 from "./skoove/MobileTrialPopup";
+import ExtensionView16 from "./skoove/DesktopExitPopup";
 
 export const extensionViews = {
   "CUSTOM:SKOOVE_HEADER": ExtensionView0,
@@ -22,12 +26,16 @@ export const extensionViews = {
   "CUSTOM:SKOOVE_SONG_FINDER": ExtensionView4,
   "CUSTOM:SKOOVE_STUDY": ExtensionView5,
   "CUSTOM:SKOOVE_PAPERFORM": ExtensionView6,
-  "CUSTOM:SKOOVE_TOP_BANNER": ExtensionView7,
-  "CUSTOM:SKOOVE_SIDEBAR": ExtensionView8,
-  "CUSTOM:SKOOVE_ARTICLE_BANNER": ExtensionView9,
-  "CUSTOM:SKOOVE_BOTTOM_BANNER": ExtensionView10,
-  "CUSTOM:SKOOVE_MOBILE_POPUP": ExtensionView11,
-  "CUSTOM:SKOOVE_EXIT_POPUP": ExtensionView12,
+  "CUSTOM:SKOOVE_ARTICLE_CONTENTS": ExtensionView7,
+  "CUSTOM:SKOOVE_LESSON_SPLIT": ExtensionView8,
+  "CUSTOM:SKOOVE_LESSON_BENEFITS": ExtensionView9,
+  "CUSTOM:SKOOVE_LESSON_LINK": ExtensionView10,
+  "CUSTOM:SKOOVE_TOP_BANNER": ExtensionView11,
+  "CUSTOM:SKOOVE_SIDEBAR": ExtensionView12,
+  "CUSTOM:SKOOVE_ARTICLE_BANNER": ExtensionView13,
+  "CUSTOM:SKOOVE_BOTTOM_BANNER": ExtensionView14,
+  "CUSTOM:SKOOVE_MOBILE_POPUP": ExtensionView15,
+  "CUSTOM:SKOOVE_EXIT_POPUP": ExtensionView16,
 } as Record<string, ComponentType<any>>;
 
 export const documentTypes = [];
@@ -52,6 +60,18 @@ export const publicData = {
     "version": 1
   },
   "CUSTOM:SKOOVE_PAPERFORM": {
+    "version": 1
+  },
+  "CUSTOM:SKOOVE_ARTICLE_CONTENTS": {
+    "version": 1
+  },
+  "CUSTOM:SKOOVE_LESSON_SPLIT": {
+    "version": 1
+  },
+  "CUSTOM:SKOOVE_LESSON_BENEFITS": {
+    "version": 1
+  },
+  "CUSTOM:SKOOVE_LESSON_LINK": {
     "version": 1
   },
   "CUSTOM:SKOOVE_TOP_BANNER": {
