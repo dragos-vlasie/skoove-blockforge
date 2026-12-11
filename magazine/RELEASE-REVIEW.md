@@ -1,23 +1,16 @@
-# Skoove Magazine popup preview
+# Skoove Magazine full preview
 
-The candidate contains the standalone Skoove Magazine client and its matching Blox SDK and preview packages. The extension manifest is version 1.1.0. It adds Mobile trial popup and Desktop exit popup to the editor section picker. Each placement starts from a draft page or post.
+This standalone Vercel app serves the full `/blog/` route tree. Its matching Blox transfer includes separate public and draft graphs, media bytes and checksums, and the Skoove 1.1.0 block manifest. Use the full release package for content and media staging.
 
-## Current release
+## Preview configuration
 
-GitHub records Skoove Blox production at commit `3b4c656821c1df338e277326e4ebae5072df2143` in `dragos-vlasie/skoove-blockforge`.
+- Use a separate, access-protected Vercel project or preview environment for the imported magazine. Set the build root to `magazine/`, select Node 24, and run `npm ci` and `npm run build`.
+- Point `BLOCKFORGE_CONTENT_API_URL` at the hosted Blox API. Set `CMS_TENANT_ID=skoove-magazine-preview` and `CMS_SITE_ID=main` for the isolated content workspace. Use server-managed preview and revalidation secrets. See `.env.example`.
+- Publish the reviewed preview graph in the staging workspace. Keep drafts in the draft snapshot. Register the corresponding hosted render URL for the visual editor. Check authorization, preview token origin, and authenticated iframe access together.
+- Set `BLOCKFORGE_MEDIA_ORIGIN` to the approved HTTPS media host. Transfer the reviewed primary and responsive files before publication. Keep the originals and unpublished media private.
 
-- [Current Blox deployment](https://blockforge-skoove-8by7pwnw4-dragos-vlasies-projects.vercel.app)
-- [Public WordPress blog](https://www.skoove.com/blog/)
+## Launch gate
 
-The public blog routes through the separate Learnfield Skoove app. Its current proxy strips the `/blog` prefix before forwarding to the WordPress origin. The candidate owns `/blog/` routes at its own origin. Any future cutover needs a reviewed path-preserving routing change and a rollback route.
+Verify the same hosted deployment, Blox publication ID, and media manifest for route and locale parity, editor save and publish, mobile and desktop interactions, media, SEO, accessibility, and the required Lighthouse runs. Review 28 approximate article CTA placements and restore the teacher contact form before the production switch. Reconcile WordPress edits made after the 10 December 2026 snapshot and account for unpublished WordPress work separately.
 
-## Stage a hosted preview
-
-1. Ask the repository maintainer to stage this directory on a reviewed branch at `magazine/`.
-2. Build from `magazine/` on an isolated Vercel preview. Use the checked-in lockfile, Node 24, `npm ci`, and `npm run build`.
-3. Configure the hosted Blox tenant, site, content API, preview signing, revalidation, and media origin from `.env.example`. Set server keys through hosting. Register this exact extension manifest in the hosted workspace after the runtime is available.
-4. Stage reviewed image assets and content for the selected preview pages. Imported routes refer to the optimized local upload paths. Configure matching hosted asset delivery before reviewing the migrated magazine.
-5. Add both popup types to a preview-only article. Save it, reopen it in Layers, and publish it to the preview workspace. Check visitor behavior, dismissal, and the published release. Keep the sample draft in QA.
-6. Run the required hosted performance checks on `performance-paths.json` and the selected popup article. Retain the prior hosting and Blox content releases for rollback.
-
-Hosted workspace configuration, GitHub writes, Vercel deployment, and any production routing change require separate approval under the repository rules. The 28 approximate inline banner placements and unavailable teacher form remain open for a full magazine cutover.
+The `www.skoove.com` application owns the public route. Its current WordPress rewrite drops `/blog`; this client expects `/blog`. The production routing change must preserve that prefix, route magazine assets to their own origin, preserve sitemap and legacy URL behavior, and provide a rollback to WordPress. Use the Skoove review and production approval process.
