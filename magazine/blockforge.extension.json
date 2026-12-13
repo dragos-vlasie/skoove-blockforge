@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "skoove-magazine",
   "name": "Skoove Magazine",
-  "version": "1.2.1",
+  "version": "1.4.0",
   "blocks": [
     {
       "type": "CUSTOM:SKOOVE_HEADER",
@@ -21,6 +21,14 @@
         { "id": "premiumLabel", "label": "Premium button", "type": "text" },
         { "id": "premiumHref", "label": "Premium link", "type": "url" },
         { "id": "socialLabel", "label": "Social links heading", "type": "text" },
+        {"id": "installIcon", "label": "Install banner icon", "type": "image"},
+        {"id": "installDescription", "label": "Install banner description", "type": "text"},
+        {"id": "installAction", "label": "Install button", "type": "text"},
+        {"id": "installDismiss", "label": "Dismiss install banner", "type": "text"},
+        {"id": "installAppleLabel", "label": "App Store label", "type": "text"},
+        {"id": "installAppleUrl", "label": "App Store link", "type": "url"},
+        {"id": "installGoogleLabel", "label": "Google Play label", "type": "text"},
+        {"id": "installGoogleUrl", "label": "Google Play link", "type": "url"},
         { "id": "socialIcons", "label": "Social links", "type": "repeater", "addLabel": "Add social link", "defaultItem": {"href": "", "src": "", "alt": "", "width": 0, "height": 0}, "fields": [
           { "id": "href", "label": "Link", "type": "url" },
           { "id": "src", "label": "Image", "type": "image" },
@@ -224,6 +232,112 @@
       ]
     },
     {
+      "type": "CUSTOM:SKOOVE_EDITORIAL_HEADER",
+      "label": "Editorial page header",
+      "category": "Article",
+      "viewModule": "src/skoove/EditorialHeader",
+      "defaultContent": { "title": "", "headingLevel": "h1", "breadcrumbs": [], "intro": [], "groups": [], "steps": [] },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "static" },
+      "fields": [
+        { "id": "title", "label": "Page heading", "type": "text" },
+        { "id": "image", "label": "Feature image", "type": "image" },
+        { "id": "imageAlt", "label": "Image description", "type": "text" },
+        { "id": "imageWidth", "label": "Image width", "type": "number" },
+        { "id": "imageHeight", "label": "Image height", "type": "number" },
+        { "id": "breadcrumbs", "label": "Breadcrumbs", "type": "repeater", "addLabel": "Add breadcrumb", "defaultItem": { "label": "", "href": "" }, "fields": [
+          { "id": "label", "label": "Label", "type": "text" },
+          { "id": "href", "label": "Destination", "type": "url" }
+        ] },
+        { "id": "intro", "label": "Introduction", "type": "repeater", "addLabel": "Add paragraph", "defaultItem": { "text": "" }, "fields": [
+          { "id": "text", "label": "Paragraph", "type": "textarea" }
+        ] },
+        { "id": "navigationTitle", "label": "Navigation title", "type": "text" },
+        { "id": "navigationDetail", "label": "Navigation detail", "type": "textarea" },
+        { "id": "groups", "label": "Song groups", "type": "repeater", "addLabel": "Add group", "defaultItem": { "label": "", "href": "", "songs": [] }, "fields": [
+          { "id": "label", "label": "Group name", "type": "text" },
+          { "id": "href", "label": "Group destination", "type": "url" },
+          { "id": "songs", "label": "Song links", "type": "repeater", "addLabel": "Add song", "defaultItem": { "label": "", "href": "" }, "fields": [
+            { "id": "label", "label": "Song name", "type": "text" },
+            { "id": "href", "label": "Song destination", "type": "url" }
+          ] }
+        ] },
+        { "id": "steps", "label": "Learning steps", "type": "repeater", "addLabel": "Add step", "defaultItem": { "marker": "", "tag": "", "label": "", "description": "", "href": "" }, "fields": [
+          { "id": "marker", "label": "Step marker", "type": "text" },
+          { "id": "tag", "label": "Step tag", "type": "text" },
+          { "id": "label", "label": "Step heading", "type": "text" },
+          { "id": "description", "label": "Step description", "type": "text" },
+          { "id": "href", "label": "Step destination", "type": "url" }
+        ] }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_YOUTUBE_POSTER",
+      "label": "YouTube video with poster",
+      "category": "Media",
+      "viewModule": "src/skoove/YouTubePoster",
+      "defaultContent": { "videoId": "", "title": "", "playLabel": "", "poster": "" },
+      "publicData": { "version": 1 },
+      "publicRender": { "mode": "island", "props": "content", "hydrate": "visible" },
+      "fields": [
+        { "id": "videoId", "label": "YouTube video ID", "type": "text" },
+        { "id": "title", "label": "Video title", "type": "text" },
+        { "id": "playLabel", "label": "Play label", "type": "text" },
+        { "id": "poster", "label": "Poster image", "type": "image" },
+        { "id": "posterAlt", "label": "Poster description", "type": "text" },
+        { "id": "posterWidth", "label": "Poster width", "type": "number" },
+        { "id": "posterHeight", "label": "Poster height", "type": "number" },
+        { "id": "lead", "label": "Load as lead image", "type": "boolean" }
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_ARTICLE_BREADCRUMBS",
+      "label": "Article breadcrumbs",
+      "category": "Article",
+      "viewModule": "src/skoove/ArticleBreadcrumbs",
+      "placement": "before",
+      "defaultContent": {"label": "Breadcrumb", "links": []},
+      "publicData": {"version": 1},
+      "publicRender": {"mode": "static"},
+      "fields": [
+        {"id": "label", "label": "Navigation label", "type": "text"},
+        {"id": "links", "label": "Parent pages", "type": "repeater", "addLabel": "Add parent page", "defaultItem": {"label": "", "href": ""}, "fields": [
+          {"id": "label", "label": "Link label", "type": "text"},
+          {"id": "href", "label": "Page URL", "type": "url"}
+        ]}
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_ARTICLE_SUMMARY",
+      "label": "Article summary cards",
+      "category": "Article",
+      "viewModule": "src/skoove/ArticleSummary",
+      "defaultContent": {"cards": []},
+      "publicData": {"version": 1},
+      "publicRender": {"mode": "static"},
+      "fields": [
+        {"id": "cards", "label": "Summary cards", "type": "repeater", "addLabel": "Add card", "defaultItem": {"title": "", "text": ""}, "fields": [
+          {"id": "title", "label": "Title", "type": "text"},
+          {"id": "text", "label": "Text", "type": "textarea"}
+        ]}
+      ]
+    },
+    {
+      "type": "CUSTOM:SKOOVE_ARTICLE_EXERCISE",
+      "label": "Interactive music exercise",
+      "category": "Article",
+      "viewModule": "src/skoove/ArticleExercise",
+      "defaultContent": {"title": "", "url": "", "width": 600, "height": 600},
+      "publicData": {"version": 1},
+      "publicRender": {"mode": "static"},
+      "fields": [
+        {"id": "title", "label": "Exercise title", "type": "text"},
+        {"id": "url", "label": "Exercise URL", "type": "url"},
+        {"id": "width", "label": "Width in pixels (0 for full width)", "type": "number"},
+        {"id": "height", "label": "Height in pixels", "type": "number"}
+      ]
+    },
+    {
       "type": "CUSTOM:SKOOVE_ARTICLE_CONTENTS",
       "label": "Article contents",
       "category": "Article",
@@ -319,6 +433,13 @@
         { "id": "title", "label": "Heading", "type": "text" },
         { "id": "desktopOnly", "label": "Show on desktop only", "type": "boolean" },
         { "id": "topic", "label": "Campaign label", "type": "text" },
+        { "id": "topics", "label": "Lesson topics", "type": "repeater", "addLabel": "Add lesson topic", "defaultItem": { "label": "", "image": "", "imageAlt": "", "imageWidth": 0, "imageHeight": 0 }, "fields": [
+          { "id": "label", "label": "Topic label", "type": "text" },
+          { "id": "image", "label": "Topic image", "type": "image" },
+          { "id": "imageAlt", "label": "Image description", "type": "text" },
+          { "id": "imageWidth", "label": "Image width", "type": "number" },
+          { "id": "imageHeight", "label": "Image height", "type": "number" }
+        ] },
         { "id": "description", "label": "Description", "type": "textarea" },
         { "id": "image", "label": "Image", "type": "image" },
         { "id": "imageAlt", "label": "Image description", "type": "text" },

@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "critical": ["/fonts/skoove-lato-regular.woff2", "/fonts/skoove-lato-bold.woff2"],
+  "budgetBytes": 32768
+}

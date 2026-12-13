@@ -1,7 +1,8 @@
+import AppInstall, { type AppInstallContent } from "./AppInstall";
 import { ResponsiveImage } from "@blox-cms/sdk/image";
 import { magazineLanguages, magazineMenu, type LanguageAlternate, type MagazineGraph, type MenuItem, type ObservedLanguages } from "./menus";
 
-type HeaderContent = {
+type HeaderContent = AppInstallContent & {
   locale: string;
   home: string;
   logo: string;
@@ -30,7 +31,8 @@ export default function SkooveHeader({ content, graph, path, alternates = [] }: 
   const navigation = magazineMenu(graph, "topics", content.locale);
   const languages = magazineLanguages(graph, content.locale, path, alternates, content.observedLanguages);
   return <header className="relative z-20 bg-[#00524f] text-white">
-    <div className="mx-auto grid min-h-[75px] max-w-[77.5rem] grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 min-[905px]:min-h-[77px] min-[1280px]:px-0">
+    <AppInstall content={content} />
+    <div className={`mx-auto grid min-h-[75px] max-w-[77.5rem] grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 min-[1280px]:px-0 ${content.locale === "es" ? "min-[905px]:min-h-16" : "min-[905px]:min-h-[77px]"}`}>
       <details className="relative justify-self-start">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-bold [&::-webkit-details-marker]:hidden">
           <span aria-hidden="true" className="flex w-[29px] flex-col gap-[10px]"><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /><span className="h-0.5 rounded bg-current" /></span>

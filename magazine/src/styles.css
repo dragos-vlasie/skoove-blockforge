@@ -59,7 +59,7 @@ article:has(> [data-article-header]):not(:has(> [data-article-header] > figure))
 }
 
 @media (width >= 80rem) {
-  article:has(> :is([data-article-header]:first-child, div:first-child + [data-article-header])):not(:has(> [data-article-header] > figure)):has(> div > [data-article-body] + [data-article-sidebar]:not([class~="lg:col-start-1"]) [data-skoove-promotion="sidebar"]) {
+  article:not(:has([data-skoove-article-breadcrumbs])):has(> :is([data-article-header]:first-child, div:first-child + [data-article-header])):not(:has(> [data-article-header] > figure)):has(> div > [data-article-body] + [data-article-sidebar]:not([class~="lg:col-start-1"]) [data-skoove-promotion="sidebar"]) {
     display: grid;
     grid-template-columns: minmax(2rem, calc((100% - 70rem) / 2)) minmax(0, 50.625rem) clamp(2.375rem, 5.2vw, 4.6875rem) minmax(0, 18.4375rem) minmax(2rem, 1fr);
 
@@ -84,6 +84,182 @@ article:has(> [data-article-header]):not(:has(> [data-article-header] > figure))
     > div > [data-article-sidebar] {
       @apply top-24 mt-14 self-start;
       grid-area: 2 / 4 / 4;
+    }
+  }
+}
+
+@font-face {
+  font-family: "Skoove Lato";
+  src: url("/fonts/skoove-lato-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Skoove Lato";
+  src: url("/fonts/skoove-lato-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Skoove Lato";
+  src: url("/fonts/skoove-lato-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+[data-skoove-app-install] {
+  display: none;
+}
+
+body:has([data-skoove-article-breadcrumbs]) [data-skoove-app-install][open]:not([data-store="none"]) {
+  @media (width < 922px) and (pointer: coarse) {
+    display: block;
+  }
+}
+
+[data-skoove-app-install][data-store="apple"] [data-skoove-store="google"],
+[data-skoove-app-install][data-store="google"] [data-skoove-store="apple"] {
+  display: none;
+}
+
+/* Match the original magazine reading grid for the imported article template. */
+article:has([data-skoove-article-breadcrumbs]):has(> [data-article-header]) {
+  --site-background: #fff;
+  background-color: #fff;
+  --site-text: #103133;
+  --site-heading: #103133;
+  --font-heading: "Skoove Lato", Arial, sans-serif;
+  font-family: "Skoove Lato", Arial, sans-serif;
+
+  > [data-article-header]:not(:has(> figure)) {
+    @apply !p-0;
+
+    > div {
+      @apply w-full max-w-none p-0;
+    }
+
+    h1 {
+      @apply m-0 max-w-none px-2.5 pt-[25px] text-[32px] leading-[44px] font-black tracking-normal text-wrap;
+    }
+
+    > div figure {
+      @apply m-0 mt-9;
+    }
+
+    figure img {
+      @apply aspect-[412/290] w-full object-cover;
+    }
+  }
+
+  > [data-blockforge-block-type="CUSTOM:SKOOVE_ARTICLE_BREADCRUMBS"] {
+    @apply hidden;
+  }
+
+  > div:has(> [data-article-body]) {
+    @apply gap-0 px-0 pb-12 pt-2.5;
+  }
+
+  [data-article-body] {
+    @apply max-w-none;
+  }
+
+  [data-article-body] [data-article-text] > div h2 {
+    @apply text-[1.75rem] leading-tight;
+  }
+
+  [data-article-body] [data-article-text] > div p {
+    @apply text-lg leading-[1.5];
+  }
+
+  [data-skoove-youtube-lead] {
+    @apply mx-auto mb-4 mt-2.5 max-w-[680px];
+  }
+
+  [data-skoove-article-summary] {
+    @apply mx-2.5;
+  }
+
+  [data-article-sidebar] {
+    @apply hidden;
+  }
+
+  &:has([data-skoove-lesson-banner]) > [data-article-header] h1 {
+    @apply pt-[15px];
+  }
+
+  &:has([data-skoove-youtube-lead]) > div:has(> [data-article-body]) {
+    @apply pt-2.5;
+  }
+
+  @media (width < 922px) {
+    [data-article-text] :is(p, h2, h3, h4, ul, ol, blockquote) {
+      @apply px-2.5;
+    }
+
+    [data-article-text] :is(ul, ol) {
+      @apply ps-8;
+    }
+  }
+
+  @media (width >= 922px) {
+    display: grid;
+    grid-template-columns: minmax(24px, 1fr) minmax(0, 930px) 15px 295px minmax(24px, 1fr);
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    > [data-blockforge-block-type="CUSTOM:SKOOVE_ARTICLE_BREADCRUMBS"] {
+      grid-area: 2 / 2 / 3 / 5;
+      @apply block pt-5 pb-2.5;
+    }
+
+    > [data-article-header]:not(:has(> figure)) {
+      grid-area: 3 / 2;
+      @apply max-w-none;
+
+      h1 {
+        @apply pe-[50px] ps-0 pt-2.5 text-[37px] leading-[1.2];
+      }
+
+      > div figure {
+        @apply mt-[18px];
+      }
+
+      figure img {
+        @apply aspect-[93/53];
+      }
+    }
+
+    &:has([data-skoove-lesson-banner]) > [data-article-header] h1 {
+      @apply pt-0;
+    }
+
+    > div:has(> [data-article-body]) {
+      display: contents;
+    }
+
+    > div > [data-article-body] {
+      grid-area: 4 / 2;
+      @apply pb-12 pt-5;
+    }
+
+    > div > [data-article-sidebar] {
+      grid-area: 3 / 4 / 5;
+      @apply sticky top-24 grid self-start;
+    }
+
+    [data-skoove-youtube-lead] {
+      @apply mb-8 mt-0;
+    }
+
+    [data-skoove-article-summary] {
+      @apply mx-0;
     }
   }
 }

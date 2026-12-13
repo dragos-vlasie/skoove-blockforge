@@ -23,6 +23,7 @@ type PromotionContent = {
   offerTitle?: string;
   offerDescription?: string;
   features?: { title: string; text: string }[];
+  topics?: { label: string; image: string; imageAlt?: string; imageWidth: number; imageHeight: number }[];
   links?: Action[];
   badges?: (Action & { image: string; width: number; height: number })[];
 };
@@ -42,12 +43,12 @@ function readableColor(background: string, preferred: string) {
   return base / 0.05 >= 1.05 / base ? "#000000" : "#ffffff";
 }
 
-function ActionLink({ action, field, className }: { action: Action; field: string; className: string }) {
+function ActionLink({ action, field, className, arrow = true }: { action: Action; field: string; className: string; arrow?: boolean }) {
   if (!action.href || !action.label) return null;
   return <a data-cms-field={field} className={className} href={action.href}
     target={action.newTab ? "_blank" : undefined} rel={action.newTab ? "noopener" : undefined}>
     {action.label}
-    <span aria-hidden="true" className="shrink-0 text-lg leading-none">→</span>
+    {arrow && <span aria-hidden="true" className="shrink-0 text-lg leading-none">→</span>}
   </a>;
 }
 
@@ -57,7 +58,7 @@ export default function SkoovePromotion({ block, content }: { block: { type: str
   const bottom = block.type === "CUSTOM:SKOOVE_BOTTOM_BANNER";
   const inline = !top && !sidebar && !bottom;
   const compact = top && content.style === "slim";
-  const visibility = content.desktopOnly ? "hidden md:block" : "";
+  const visibility = content.desktopOnly ? "hidden min-[922px]:block" : "";
   const dark = content.style === "dark";
   const button = { label: content.buttonLabel || "", href: content.buttonHref || "", newTab: content.buttonNewTab };
   const buttonClass = `!inline-flex min-h-11 flex-wrap items-center justify-center gap-2 bg-[#e27b4b] px-4 py-2 text-center font-bold !text-[#0b1e1f] !no-underline hover:bg-[#cb6a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1e1f] ${compact ? "rounded-full text-sm" : sidebar ? "min-h-12 w-full" : "min-h-12 rounded-xl"}`;
@@ -81,6 +82,24 @@ export default function SkoovePromotion({ block, content }: { block: { type: str
     {content.icon && <span data-cms-field="icon" aria-hidden="true" className="inline-grid size-4 shrink-0 place-items-center rounded-full bg-[#2ec39f] text-[10px] text-[#0b1e1f]">{content.icon}</span>}
     <span data-cms-field="reassurance">{content.reassurance}</span>
   </p>;
+
+  if (top && content.topics?.length) return <section data-skoove-promotion="top" data-skoove-lesson-banner className={`bg-[var(--promotion-bg)] px-4 py-3 text-[var(--promotion-text)] min-[922px]:px-8 ${visibility}`} style={style}>
+    <div className="mx-auto grid min-h-[197px] max-w-[1240px] content-center justify-items-center gap-4 min-[922px]:min-h-[176px] min-[922px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,auto)] min-[922px]:items-center min-[922px]:justify-items-start min-[922px]:gap-6">
+      <div className="w-full max-w-[350px] justify-self-start min-[922px]:max-w-[275px]">
+        <strong data-cms-field="title" className="block text-2xl leading-normal font-bold">{content.title}</strong>
+        <p data-cms-field="description" className="mt-3 text-xl leading-[1.22]">{content.description}</p>
+      </div>
+      <ul className="hidden flex-wrap items-start justify-between gap-6 min-[922px]:flex xl:gap-12">
+        {content.topics.map((topic, index) => <li key={index} className="grid justify-items-center gap-1 text-base font-semibold">
+          <ResponsiveImage data-cms-field={`topics.${index}.image`} src={topic.image} alt={topic.imageAlt ?? ""} width={topic.imageWidth}
+            height={topic.imageHeight} className="size-[100px] object-contain xl:size-[142px]" sizes="(min-width: 1280px) 142px, 100px" loading="lazy" decoding="async" />
+          <span data-cms-field={`topics.${index}.label`}>{topic.label}</span>
+        </li>)}
+      </ul>
+      <ActionLink action={button} field="buttonLabel" arrow={false}
+        className="!inline-flex min-h-14 w-[190px] items-center justify-center bg-[#e27b4b] px-4 text-lg font-bold !text-[#0b1e1f] !no-underline hover:bg-[#cb6a3d] focus-visible:outline-2 focus-visible:outline-offset-2" />
+    </div>
+  </section>;
 
   if (compact) return <section data-skoove-promotion="top" className={`bg-[var(--promotion-bg)] px-4 py-2 text-[var(--promotion-text)] ${visibility}`} style={style}>
     <div className="mx-auto flex min-h-12 max-w-[77.5rem] flex-wrap items-center justify-center gap-x-3 gap-y-2">
