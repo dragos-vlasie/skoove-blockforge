@@ -9,7 +9,19 @@ This standalone Vercel app serves the published `/blog/` snapshot from `skoove-c
 - Transfer the primary and responsive files before publication. Keep the originals and unpublished media private. Publish the reviewed graph and keep draft content in Blox.
 - Serve the link without a Vercel sign-in prompt. Every route sends `X-Robots-Tag: noindex, nofollow`. The `robots.txt` file allows crawlers to read the public response headers.
 
-The share site pins one published Blox release because the public Blox page API returned HTTP 503. The build downloads that release from private R2 and checks the recorded SHA-256. Editors continue to work in Blox and use its signed preview. Changes to the shared site require a new snapshot build until live delivery is restored.
+The share site pins one published Blox snapshot by release ID, byte count and SHA-256. A Vercel build reads it from the private `skoove-share-snapshots` Blob store using the build's Vercel identity. The object path is `skoove-client/main/releases/<releaseId>.json.gz`. The original private R2 object remains available for recovery.
+
+## Automatic releases from main
+
+Vercel builds changes merged to `main` in `dragos-vlasie/skoove-blockforge`. Keep automatic domain assignment off for this project. The Vercel ready event starts [the release workflow](../.github/workflows/skoove-share-release.yml), which verifies the exact deployment and runs five stock Lighthouse tests per device on each of the 13 article routes. A failed check preserves the current public deployment. After every staged check passes, the workflow confirms that the commit is still at the head of `main` and assigns only the existing share alias with the Vercel API. It then verifies the public pages and repeats the audits. The workflow retains its evidence, including failures, for seven days. The stage can remain marked as staged in the Vercel dashboard. The alias lookup identifies what serves the share URL.
+
+Configure these connections for `blockforge-skoove-client` before enabling the workflow:
+
+1. Connect the private Blob store to the production environment with Secure Backend Access. Set `SKOOVE_BUILD_SNAPSHOT_BLOB_ORIGIN` to the private HTTPS origin. Upload the reviewed snapshot at the exact manifest path.
+2. Add a Vercel Trusted Sources rule for the GitHub Actions issuer. Match audience `https://vercel.com/prj_QNb03krURyCoursgQNy7QxEQXrqU/skoove-share-release`, repository ID `1375167082`, ref `refs/heads/main` and workflow ref `dragos-vlasie/skoove-blockforge/.github/workflows/skoove-share-release.yml@refs/heads/main`. Allow access to the production environment.
+3. Create the GitHub Actions environment `skoove-share-production`. Allow deployments from the `main` branch only. Store the project-scoped Vercel API token as the environment secret `SKOOVE_VERCEL_RELEASE_TOKEN`. It identifies the deployment and switches the public alias. The browser audit uses the short-lived GitHub identity.
+
+Review the failed run in GitHub Actions before retrying. A failure during the public audit leaves the checked deployment assigned and reports the failure. The first workflow step tests the release safeguards without network access.
 
 ## Verification
 

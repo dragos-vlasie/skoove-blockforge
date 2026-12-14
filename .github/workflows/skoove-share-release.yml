@@ -1,0 +1,65 @@
+name: Skoove share release
+
+on:
+  repository_dispatch:
+    types: [vercel.deployment.ready]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Verify and release Skoove share
+    if: >-
+      github.repository == 'dragos-vlasie/skoove-blockforge' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.client_payload.project.id == 'prj_QNb03krURyCoursgQNy7QxEQXrqU' &&
+      github.event.client_payload.environment == 'production' &&
+      github.event.client_payload.git.ref == 'main' &&
+      github.event.client_payload.git.sha == github.sha
+    environment: skoove-share-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency:
+      group: skoove-share-main
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: magazine
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: magazine/package-lock.json
+      - name: Test release safeguards
+        run: node --test scripts/share-release.test.mjs
+      - name: Identify the exact staged production deployment
+        env:
+          SKOOVE_VERCEL_RELEASE_TOKEN: ${{ secrets.SKOOVE_VERCEL_RELEASE_TOKEN }}
+        run: node scripts/share-release.mjs identify
+      - name: Install locked audit tools
+        run: npm ci --no-audit --fund=false
+      - name: Verify hosted content, noindex and 130 performance runs
+        run: node scripts/share-release.mjs audit-staged
+      - name: Assign the verified deployment to the public share link
+        env:
+          SKOOVE_VERCEL_RELEASE_TOKEN: ${{ secrets.SKOOVE_VERCEL_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/share-release.mjs release
+      - name: Run 130 audits on the assigned public share link
+        run: node scripts/share-release.mjs audit-public
+      - name: Retain release evidence, including failed audits
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: skoove-share-release
+          path: ${{ runner.temp }}/skoove-share-release/
+          if-no-files-found: warn
+          retention-days: 7
