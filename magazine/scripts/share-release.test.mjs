@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { candidateFromEvent, verifyDeployment, verifyReport } from "./share-release.mjs";
+import { commitFromPush, productionBuildForCommit, verifyDeployment, verifyReport, waitForProductionBuild } from "./share-release.mjs";
 
 const sha = "6f94ae3166f220339a861826dbeb4cf685c1f11b";
 const id = "dpl_293CxZm9xyRT8uv3658xiKsnXjPr";
@@ -11,19 +11,40 @@ const origin = "https://" + url;
 const paths = JSON.parse(await readFile(new URL("../performance-paths.json", import.meta.url), "utf8"));
 
 const event = {
-  action: "vercel.deployment.ready",
+  ref: "refs/heads/main",
   repository: { full_name: "dragos-vlasie/skoove-blockforge" },
-  client_payload: { id, environment: "production", project: { id: projectId }, git: { ref: "main", sha } },
+  after: sha,
+  deleted: false,
 };
 
-test("accepts only a ready event for the current main commit on the share project", () => {
-  assert.deepEqual(candidateFromEvent(event, sha), { id, sha });
-  assert.throws(() => candidateFromEvent(event, "a".repeat(40)), /current main commit/);
-  for (const change of [{ environment: "preview" }, { id: "../bad" }, { project: { id: "prj_other" } }]) {
-    const changed = { ...event, client_payload: { ...event.client_payload, ...change } };
-    assert.throws(() => candidateFromEvent(changed, sha), /Skoove project/);
+const ready = { uid: id, target: "production", state: "READY", meta: { githubCommitRef: "main", githubCommitSha: sha } };
+
+test("accepts only a push for this main commit", () => {
+  assert.equal(commitFromPush(event, sha), sha);
+  for (const change of [
+    { ref: "refs/heads/another-branch" },
+    { repository: { full_name: "someone-else/fork" } },
+    { after: "a".repeat(40) },
+    { deleted: true },
+  ]) {
+    assert.throws(() => commitFromPush({ ...event, ...change }, sha), /push to main/);
   }
-  assert.throws(() => candidateFromEvent({ ...event, action: "vercel.deployment.promoted" }, sha), /Skoove project/);
+});
+
+test("polls until the exact main production build is ready, ignoring preview builds and older commits", async () => {
+  const preview = { ...ready, uid: "dpl_preview", target: null };
+  const old = { ...ready, uid: "dpl_old", meta: { ...ready.meta, githubCommitSha: "a".repeat(40) } };
+  assert.equal(productionBuildForCommit([preview, old, ready], sha), ready);
+  let polls = 0;
+  let waits = 0;
+  const getDeployments = async () => {
+    polls++;
+    return polls >= 3 ? [preview, old, ready] : [preview, old, { ...ready, state: "BUILDING" }];
+  };
+  assert.deepEqual(await waitForProductionBuild(sha, getDeployments, async () => { waits++; }, 4), { id, sha });
+  assert.equal(waits, 2);
+  await assert.rejects(waitForProductionBuild(sha, async () => [{ ...ready, state: "ERROR" }], async () => {}, 1), /ended in ERROR/);
+  await assert.rejects(waitForProductionBuild(sha, async () => [preview, old], async () => {}, 1), /in time/);
 });
 
 test("rejects mismatched deployment metadata and untrusted deployment domains", () => {

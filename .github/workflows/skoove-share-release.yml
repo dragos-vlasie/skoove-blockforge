@@ -1,8 +1,8 @@
 name: Skoove share release
 
 on:
-  repository_dispatch:
-    types: [vercel.deployment.ready]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -10,13 +10,7 @@ permissions:
 jobs:
   release:
     name: Verify and release Skoove share
-    if: >-
-      github.repository == 'dragos-vlasie/skoove-blockforge' &&
-      github.ref == 'refs/heads/main' &&
-      github.event.client_payload.project.id == 'prj_QNb03krURyCoursgQNy7QxEQXrqU' &&
-      github.event.client_payload.environment == 'production' &&
-      github.event.client_payload.git.ref == 'main' &&
-      github.event.client_payload.git.sha == github.sha
+    if: github.repository == 'dragos-vlasie/skoove-blockforge' && !github.event.deleted
     environment: skoove-share-production
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -40,7 +34,7 @@ jobs:
           cache-dependency-path: magazine/package-lock.json
       - name: Test release safeguards
         run: node --test scripts/share-release.test.mjs
-      - name: Identify the exact staged production deployment
+      - name: Wait for the exact staged production deployment
         env:
           SKOOVE_VERCEL_RELEASE_TOKEN: ${{ secrets.SKOOVE_VERCEL_RELEASE_TOKEN }}
         run: node scripts/share-release.mjs identify

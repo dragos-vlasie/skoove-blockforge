@@ -18,16 +18,31 @@ const readJson = async path => JSON.parse(await readFile(path, "utf8"));
 const saveJson = (path, data) => writeFile(path, JSON.stringify(data, null, 2) + "\n");
 const deploymentId = /^dpl_[a-zA-Z0-9]+$/;
 
-export function candidateFromEvent(event, sha) {
-  const payload = event.client_payload;
-  if (event.action !== "vercel.deployment.ready" ||
-      event.repository?.full_name !== repository ||
-      payload?.project?.id !== project || payload.environment !== "production" ||
-      payload.git?.ref !== "main" || !/^[a-f0-9]{40}$/.test(sha) || payload.git.sha !== sha ||
-      !deploymentId.test(payload.id)) {
-    throw new Error("The release event must identify the Skoove project and current main commit.");
+export function commitFromPush(event, sha) {
+  if (event.repository?.full_name !== repository || event.ref !== "refs/heads/main" ||
+      event.deleted || !/^[a-f0-9]{40}$/.test(sha) || event.after !== sha) {
+    throw new Error("The release must come from a push to main in the Skoove repository.");
   }
-  return { id: payload.id, sha };
+  return sha;
+}
+
+export function productionBuildForCommit(deployments, sha) {
+  return deployments.find(deployment =>
+    deployment.target === "production" && deployment.meta?.githubCommitRef === "main" &&
+    deployment.meta?.githubCommitSha === sha && deploymentId.test(deployment.uid));
+}
+
+export async function waitForProductionBuild(sha, getDeployments, pause, attempts) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const build = productionBuildForCommit(await getDeployments(), sha);
+    const state = build?.readyState ?? build?.state;
+    if (state === "READY") return { id: build.uid, sha };
+    if (state === "ERROR" || state === "CANCELED") {
+      throw new Error(`The Skoove build ended in ${state} (${build.uid}).`);
+    }
+    if (attempt + 1 < attempts) await pause();
+  }
+  throw new Error("Vercel did not finish a share project build for this main commit in time.");
 }
 
 export function verifyDeployment(candidate, deployment) {
@@ -70,9 +85,12 @@ async function requestJson(url, token, service, body) {
   await response.body?.cancel();
 }
 
-const vercel = (path, body) => requestJson(
-  `https://api.vercel.com${path}?teamId=${team}`, process.env.SKOOVE_VERCEL_RELEASE_TOKEN, "Vercel", body,
-);
+function vercel(path, body, query = {}) {
+  const url = new URL(path, "https://api.vercel.com");
+  url.search = new URLSearchParams({ teamId: team, ...query });
+  return requestJson(url, process.env.SKOOVE_VERCEL_RELEASE_TOKEN, "Vercel", body);
+}
+
 const currentAlias = async () => {
   const alias = await vercel("/v4/aliases/" + domain);
   const id = alias.deployment?.id ?? alias.deploymentId;
@@ -199,13 +217,18 @@ async function runAudit(origin, output, sdk, identity) {
 }
 
 async function main(mode) {
+  assert.equal(process.env.GITHUB_EVENT_NAME, "push");
   assert.equal(process.env.GITHUB_REF, "refs/heads/main");
-  const candidate = candidateFromEvent(await readJson(process.env.GITHUB_EVENT_PATH), process.env.GITHUB_SHA);
+  const sha = commitFromPush(await readJson(process.env.GITHUB_EVENT_PATH), process.env.GITHUB_SHA);
   const root = join(process.env.RUNNER_TEMP, "skoove-share-release");
   await mkdir(root, { recursive: true });
   const identityPath = join(root, "deployment.json");
   if (mode === "identify") {
     await verifyProject();
+    const candidate = await waitForProductionBuild(sha, async () => {
+      const { deployments } = await vercel("/v6/deployments", undefined, { projectId: project, limit: "25" });
+      return deployments;
+    }, () => delay(15000), 60);
     const origin = verifyDeployment(candidate, await vercel("/v13/deployments/" + candidate.id));
     await saveJson(identityPath, { ...candidate, origin, previous: await currentAlias() });
     console.log("Verified staged Skoove deployment " + candidate.id);
@@ -213,8 +236,9 @@ async function main(mode) {
   }
 
   const release = await readJson(identityPath);
-  assert.equal(candidate.id, release.id);
-  assert.equal(candidate.sha, release.sha);
+  assert.ok(deploymentId.test(release.id), "The release evidence must identify a Vercel deployment.");
+  assert.equal(sha, release.sha);
+  const candidate = { id: release.id, sha };
   const paths = await readJson(pathsFile);
   assert.equal(new Set(paths).size, 13);
   assert.ok(paths.every(path => /^\/blog\/[a-z0-9-]+\/$/.test(path)));
