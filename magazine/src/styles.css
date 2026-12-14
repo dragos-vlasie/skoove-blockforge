@@ -298,6 +298,44 @@ article:has(> [data-article-header]):not(:has(> [data-article-header] > figure))
   font-display: swap;
 }
 
+/* Embed the opening Latin glyphs. The full faces above supply the other glyphs. */
+
+@font-face {
+  font-family: Lato;
+  src: url("/fonts/skoove-critical-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00AE, U+00B0, U+00D7, U+2010-2015, U+2018-201F, U+2022, U+2026, U+2032-2033, U+2039-203A, U+20AC, U+2212;
+}
+
+@font-face {
+  font-family: Lato;
+  src: url("/fonts/skoove-critical-700-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00AE, U+00B0, U+00D7, U+2010-2015, U+2018-201F, U+2022, U+2026, U+2032-2033, U+2039-203A, U+20AC, U+2212;
+}
+
+@font-face {
+  font-family: Lato;
+  src: url("/fonts/skoove-critical-900-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00AE, U+00B0, U+00D7, U+2010-2015, U+2018-201F, U+2022, U+2026, U+2032-2033, U+2039-203A, U+20AC, U+2212;
+}
+
+@font-face {
+  font-family: Lato;
+  src: url("/fonts/skoove-critical-400-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: block;
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00AE, U+00B0, U+00D7, U+2010-2015, U+2018-201F, U+2022, U+2026, U+2032-2033, U+2039-203A, U+20AC, U+2212;
+}
+
 [data-skoove-app-install] {
   display: none;
 }

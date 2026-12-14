@@ -81,8 +81,8 @@ export default function SkoovePromotion({ block, content, fieldPrefix = "" }: { 
     width={content.imageWidth || undefined} height={content.imageHeight || undefined}
     sizes={sidebar ? "(min-width: 1024px) 295px, calc(100vw - 44px)" : compact ? "44px" : "(min-width: 1100px) 270px, (min-width: 768px) 32vw, calc(100vw - 44px)"}
     className={compact ? "size-9 shrink-0 object-contain md:size-11" : `block h-auto w-full ${dark ? "h-full object-cover" : "object-contain"} ${dark && inline ? "@min-[600px]:absolute @min-[600px]:inset-0" : ""} ${dark && content.framing === "close" ? "scale-125" : ""}`}
-    loading={sidebar ? "eager" : "lazy"} fetchPriority={sidebar || inline || bottom ? "low" : undefined}
-    deferUntilVisible={inline || bottom} decoding="async" />;
+    loading="lazy" fetchPriority={sidebar || inline || bottom ? "low" : undefined}
+    deferUntilVisible={sidebar || inline || bottom} decoding="async" />;
   const reassurance = content.reassurance && <p className={`!m-0 flex items-center gap-1.5 !text-[var(--promotion-secondary)] ${compact ? "text-xs" : "text-[15px] leading-[1.3]"}`}>
     {content.icon && <span data-cms-field={field("icon")} aria-hidden="true" className="inline-grid size-4 shrink-0 place-items-center rounded-full bg-[#2ec39f] text-[10px] text-[#0b1e1f]">{content.icon}</span>}
     <span data-cms-field={field("reassurance")}>{content.reassurance}</span>

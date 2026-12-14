@@ -28,14 +28,18 @@ function RelatedArticles({ content }: { content: Related }) {
   return <section data-skoove-related-articles className="not-prose my-2.5 max-[544px]:px-[15px]">
     {content.title && <h2 data-cms-field="title" className="mb-4 pt-2.5 text-xl leading-[1.6] font-bold text-[var(--site-heading)] min-[922px]:text-[25px]">{content.title}</h2>}
     <ul className="m-0 list-none gap-x-4 gap-y-[15px] p-0 pt-2.5 sm:columns-2 min-[922px]:grid min-[922px]:grid-cols-3">
-      {content.articles.map((article, index) => <li key={index} className="mb-[15px] break-inside-avoid rounded-[3px] border border-[#efefef] bg-white p-[3px] text-center shadow-[0_1px_1px_rgb(0_0_0/0.18)] last:mb-0 min-[922px]:mb-0">
-        <a href={validHref(article.href)} className="block text-[15.5px] leading-[var(--article-prose-leading,1.5)] text-[#666] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 min-[922px]:text-[17px]">
-          {cards && article.image && <ResponsiveImage data-cms-field={`articles.${index}.image`} src={article.image} alt={article.imageAlt ?? ""}
-            width={article.imageWidth} height={article.imageHeight} sizes="(max-width: 330px) calc(100vw - 38px), (min-width: 922px) 250px, 300px"
-            loading="lazy" className="mx-auto block h-auto max-w-full" />}
-          <strong data-cms-field={`articles.${index}.title`} className="my-1 block">{article.title}</strong>
-        </a>
-      </li>)}
+      {content.articles.map((article, index) => {
+        const { imageWidth, imageHeight } = article;
+        const aspectRatio = imageWidth && imageHeight ? `${imageWidth} / ${imageHeight}` : undefined;
+        return <li key={index} className="mb-[15px] break-inside-avoid rounded-[3px] border border-[#efefef] bg-white p-[3px] text-center shadow-[0_1px_1px_rgb(0_0_0/0.18)] last:mb-0 min-[922px]:mb-0">
+          <a href={validHref(article.href)} className="block text-[15.5px] leading-[var(--article-prose-leading,1.5)] text-[#666] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 min-[922px]:text-[17px]">
+            {cards && article.image && <ResponsiveImage data-cms-field={`articles.${index}.image`} src={article.image} alt={article.imageAlt ?? ""}
+              width={imageWidth} height={imageHeight} sizes="(max-width: 330px) calc(100vw - 38px), (min-width: 922px) 250px, 300px"
+              loading="lazy" className="mx-auto block h-auto max-w-full" style={aspectRatio ? { aspectRatio } : undefined} />}
+            <strong data-cms-field={`articles.${index}.title`} className="my-1 block">{article.title}</strong>
+          </a>
+        </li>;
+      })}
     </ul>
   </section>;
 }
