@@ -8,6 +8,7 @@ async function entries(type: "post" | "page") {
   const records = await getShareSitemap(type);
   if (type !== "post") return records;
   const { graph } = await getShareSnapshot();
+  if (!graph) return records;
   const homes = new Set(graph.pages.flatMap((page) => page.slug === "/" && page.status === "published" && page.path
     ? [new URL(page.path, graph.site.siteUrl).href]
     : []));
@@ -20,6 +21,7 @@ export async function magazineSitemap(type: "post" | "page") {
 
 export async function magazineSitemapIndex() {
   const { graph } = await getShareSnapshot();
+  if (!graph) return new Response(null, { status: 404 });
   const root = graph.site.siteUrl.replace(/\/+$/, "");
   const groups = await Promise.all((["post", "page"] as const).map(async (type) => {
     const records = await entries(type);

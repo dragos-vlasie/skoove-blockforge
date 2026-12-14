@@ -1,15 +1,24 @@
 type Breadcrumb = { label: string; href: string };
 
-export default function ArticleBreadcrumbs({ content, subject }: {
-  content: { links?: Breadcrumb[]; label?: string };
-  subject?: { title?: string };
+export default function ArticleBreadcrumbs({ block, content, subject }: {
+  block: { type: string }; content: { links?: Breadcrumb[]; label?: string; desktopOnly?: boolean };
+  subject?: { title?: string; kind?: string; templateId?: string };
 }) {
-  if (!content.links?.length || !subject?.title) return null;
-  return <nav data-skoove-article-breadcrumbs aria-label={content.label || "Breadcrumb"}
-    className="hidden flex-wrap items-baseline gap-x-1 text-[1.125rem] leading-normal text-[#3f7b74] min-[922px]:flex">
-    {content.links.map((link, index) => <span key={index} className="inline-flex items-baseline gap-1">
-      <a data-cms-field={`links.${index}.label`} className="text-inherit no-underline hover:underline" href={link.href}>{link.label}</a>
-      <span aria-hidden="true">›</span>
+  const mobile = block.type === "CUSTOM:SKOOVE_MOBILE_BREADCRUMBS";
+  const links = content.links?.filter(link => link.label && /^(?:https?:\/\/|\/(?!\/))/iu.test(link.href));
+  if (!links?.length || !subject?.title) return null;
+  const visibility = mobile ? "flex min-[922px]:hidden" : content.desktopOnly ? "hidden min-[922px]:flex" : "flex!";
+  const articleHeader = subject.kind === "collectionEntry" || subject.templateId === "article-standard";
+  const spacing = mobile ? "mt-5 px-[15px] text-[18.24px] leading-[1.8] min-[545px]:px-0" : "mb-[11px]! text-lg leading-normal";
+  const mobileArticleHeader = articleHeader && !mobile && !content.desktopOnly
+    ? "max-[921px]:mb-7! max-[921px]:px-[15px] max-[921px]:leading-[1.833]" : "";
+  const articleTrailWidth = articleHeader && !mobile
+    ? "min-[922px]:w-[min(73.75rem,calc(100vw-2*var(--site-gutter)))] min-[922px]:max-w-none min-[922px]:justify-self-start" : "";
+  return <nav data-skoove-breadcrumbs={mobile ? "mobile" : "desktop"} aria-label={content.label || "Breadcrumb"}
+    className={`${visibility} ${spacing} ${mobileArticleHeader} ${articleTrailWidth} mx-auto max-w-[var(--site-container-width)] flex-wrap items-baseline gap-x-2 text-[#3f7b74]`}>
+    {links.map((link, index) => <span key={index} className="inline-flex items-baseline gap-2">
+      <a data-cms-field={`links.${index}.label`} className="text-inherit no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2" href={link.href}>{link.label}</a>
+      <span aria-hidden="true">&gt;</span>
     </span>)}
     <span aria-current="page">{subject.title}</span>
   </nav>;

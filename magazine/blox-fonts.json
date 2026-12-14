@@ -1,5 +1,7 @@
 {
   "schemaVersion": 1,
-  "critical": ["/fonts/skoove-lato-regular.woff2", "/fonts/skoove-lato-bold.woff2"],
+  "critical": [
+    "/fonts/lato-latin-700-normal.woff2"
+  ],
   "budgetBytes": 32768
 }

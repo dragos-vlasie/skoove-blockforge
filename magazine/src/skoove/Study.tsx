@@ -14,7 +14,7 @@ type TableRow = { key: string; cells: string[]; barWidth: number; ranked: boolea
 type EditableRow = Omit<TableRow, "cells"> & { cells: { text: string }[] };
 type TableColumn = { title: string; note: string; numeric: boolean };
 type StudyContent = {
-  title?: string; description?: string;
+  title?: string; description?: string; note?: string;
   explorer?: { label: string; countries: Country[]; statColumns: string[] };
   table?: { searchLabel: string; countLabel: string; columns: TableColumn[]; rows: TableRow[] };
   countryLabel?: string; countries?: EditableCountry[]; statColumns?: { label: string }[];
@@ -100,6 +100,7 @@ export default function SkooveStudy({ content }: { content: StudyContent & { loc
           </tbody>
         </table>
       </div>
+      {content.note && <p data-cms-field="note" className="mt-3 text-sm">{content.note}</p>}
     </section>}
   </>;
 }

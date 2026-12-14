@@ -2,7 +2,7 @@ import { ResponsiveImage } from "@blox-cms/sdk/image";
 import type { CSSProperties } from "react";
 
 type Action = { label: string; href: string; newTab?: boolean };
-type PromotionContent = {
+export type PromotionContent = {
   title?: string;
   topic?: string;
   description?: string;
@@ -12,11 +12,13 @@ type PromotionContent = {
   imageHeight?: number;
   framing?: "natural" | "close";
   desktopOnly?: boolean;
+  showOnTablet?: boolean;
   background?: string;
   style?: "dark" | "light" | "slim";
   buttonLabel?: string;
   buttonHref?: string;
   buttonNewTab?: boolean;
+  mobileHidden?: boolean;
   reassurance?: string;
   icon?: string;
   ends?: string;
@@ -48,24 +50,26 @@ function ActionLink({ action, field, className, arrow = true }: { action: Action
   return <a data-cms-field={field} className={className} href={action.href}
     target={action.newTab ? "_blank" : undefined} rel={action.newTab ? "noopener" : undefined}>
     {action.label}
-    {arrow && <span aria-hidden="true" className="shrink-0 text-lg leading-none">→</span>}
+    {arrow && <span aria-hidden="true" className="relative inline-block h-3.5 w-4 shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:-translate-y-1/2 before:border-t-2 after:absolute after:right-0.5 after:top-1/2 after:size-2 after:-translate-y-1/2 after:rotate-45 after:border-t-2 after:border-r-2" />}
   </a>;
 }
 
-export default function SkoovePromotion({ block, content }: { block: { type: string }; content: PromotionContent }) {
+export default function SkoovePromotion({ block, content, fieldPrefix = "" }: { block: { type: string }; content: PromotionContent; fieldPrefix?: string }) {
+  const field = (name: string) => `${fieldPrefix}${name}`;
   const top = block.type === "CUSTOM:SKOOVE_TOP_BANNER";
   const sidebar = block.type === "CUSTOM:SKOOVE_SIDEBAR";
   const bottom = block.type === "CUSTOM:SKOOVE_BOTTOM_BANNER";
   const inline = !top && !sidebar && !bottom;
   const compact = top && content.style === "slim";
-  const visibility = content.desktopOnly ? "hidden min-[922px]:block" : "";
+  const slimDesktop = compact && content.mobileHidden;
+  const visibility = content.mobileHidden ? "hidden min-[922px]:block" : content.desktopOnly ? "hidden md:block" : "";
   const dark = content.style === "dark";
   const button = { label: content.buttonLabel || "", href: content.buttonHref || "", newTab: content.buttonNewTab };
-  const buttonClass = `!inline-flex min-h-11 flex-wrap items-center justify-center gap-2 bg-[#e27b4b] px-4 py-2 text-center font-bold !text-[#0b1e1f] !no-underline hover:bg-[#cb6a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b1e1f] ${compact ? "rounded-full text-sm" : sidebar ? "min-h-12 w-full" : "min-h-12 rounded-xl"}`;
+  const buttonClass = `inline-flex! min-h-11 flex-wrap items-center justify-center gap-2 bg-[#e27b4b] px-3.5 py-2 text-center leading-[1.3] font-bold no-underline! hover:bg-[#cb6a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${dark || compact ? "text-white! [text-shadow:0_1px_2px_#783816]" : "text-[#0b1e1f]!"} ${compact ? "min-w-36 rounded-full text-sm" : sidebar ? "min-h-12 w-full" : "min-h-12 rounded-xl"}`;
   const configuredBackground = content.background;
   const background = configuredBackground && /^#[\da-f]{6}$/i.test(configuredBackground)
     ? configuredBackground
-    : dark ? "#0b1e1f" : top ? "#cef7df" : "#e4f6ed";
+    : dark ? "#0b1e1f" : content.topics?.length ? "#e4ffee" : top ? "#cef7df" : "#e4f6ed";
   const foreground = dark ? "#ffffff" : "#103133";
   const secondary = dark ? "#cfe0d7" : foreground;
   const style = {
@@ -73,58 +77,60 @@ export default function SkoovePromotion({ block, content }: { block: { type: str
     "--promotion-text": readableColor(background, foreground),
     "--promotion-secondary": readableColor(background, secondary),
   } as CSSProperties;
-  const picture = content.image && <ResponsiveImage data-cms-field="image" src={content.image} alt={content.imageAlt ?? ""}
+  const picture = content.image && <ResponsiveImage data-cms-field={field("image")} src={content.image} alt={content.imageAlt ?? ""}
     width={content.imageWidth || undefined} height={content.imageHeight || undefined}
     sizes={sidebar ? "(min-width: 1024px) 295px, calc(100vw - 44px)" : compact ? "44px" : "(min-width: 1100px) 270px, (min-width: 768px) 32vw, calc(100vw - 44px)"}
     className={compact ? "size-9 shrink-0 object-contain md:size-11" : `block h-auto w-full ${dark ? "h-full object-cover" : "object-contain"} ${dark && inline ? "@min-[600px]:absolute @min-[600px]:inset-0" : ""} ${dark && content.framing === "close" ? "scale-125" : ""}`}
-    loading="lazy" decoding="async" />;
-  const reassurance = content.reassurance && <p className={`!m-0 flex items-center gap-1.5 !text-[var(--promotion-secondary)] ${compact ? "text-xs" : "text-sm"}`}>
-    {content.icon && <span data-cms-field="icon" aria-hidden="true" className="inline-grid size-4 shrink-0 place-items-center rounded-full bg-[#2ec39f] text-[10px] text-[#0b1e1f]">{content.icon}</span>}
-    <span data-cms-field="reassurance">{content.reassurance}</span>
+    loading={sidebar ? "eager" : "lazy"} fetchPriority={sidebar || inline || bottom ? "low" : undefined}
+    deferUntilVisible={inline || bottom} decoding="async" />;
+  const reassurance = content.reassurance && <p className={`!m-0 flex items-center gap-1.5 !text-[var(--promotion-secondary)] ${compact ? "text-xs" : "text-[15px] leading-[1.3]"}`}>
+    {content.icon && <span data-cms-field={field("icon")} aria-hidden="true" className="inline-grid size-4 shrink-0 place-items-center rounded-full bg-[#2ec39f] text-[10px] text-[#0b1e1f]">{content.icon}</span>}
+    <span data-cms-field={field("reassurance")}>{content.reassurance}</span>
   </p>;
 
-  if (top && content.topics?.length) return <section data-skoove-promotion="top" data-skoove-lesson-banner className={`bg-[var(--promotion-bg)] px-4 py-3 text-[var(--promotion-text)] min-[922px]:px-8 ${visibility}`} style={style}>
-    <div className="mx-auto grid min-h-[197px] max-w-[1240px] content-center justify-items-center gap-4 min-[922px]:min-h-[176px] min-[922px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,auto)] min-[922px]:items-center min-[922px]:justify-items-start min-[922px]:gap-6">
+  if (top && content.topics?.length) return <section data-skoove-promotion="top" className={`bg-[var(--promotion-bg)] px-4 py-3 text-[var(--promotion-text)] min-[922px]:px-8 ${visibility}`} style={style}>
+    <div className="mx-auto grid min-h-[197px] max-w-[1240px] content-center justify-items-center gap-4 min-[922px]:min-h-[128px] min-[922px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,auto)] min-[922px]:items-center min-[922px]:justify-items-start min-[922px]:gap-6">
       <div className="w-full max-w-[350px] justify-self-start min-[922px]:max-w-[275px]">
-        <strong data-cms-field="title" className="block text-2xl leading-normal font-bold">{content.title}</strong>
+        <strong data-cms-field="title" className="block text-2xl font-bold leading-normal">{content.title}</strong>
         <p data-cms-field="description" className="mt-3 text-xl leading-[1.22]">{content.description}</p>
       </div>
       <ul className="hidden flex-wrap items-start justify-between gap-6 min-[922px]:flex xl:gap-12">
         {content.topics.map((topic, index) => <li key={index} className="grid justify-items-center gap-1 text-base font-semibold">
           <ResponsiveImage data-cms-field={`topics.${index}.image`} src={topic.image} alt={topic.imageAlt ?? ""} width={topic.imageWidth}
-            height={topic.imageHeight} className="size-[100px] object-contain xl:size-[142px]" sizes="(min-width: 1280px) 142px, 100px" loading="lazy" decoding="async" />
+            height={topic.imageHeight} className="size-[100px] object-contain" sizes="100px" loading="lazy" decoding="async" />
           <span data-cms-field={`topics.${index}.label`}>{topic.label}</span>
         </li>)}
       </ul>
       <ActionLink action={button} field="buttonLabel" arrow={false}
-        className="!inline-flex min-h-14 w-[190px] items-center justify-center bg-[#e27b4b] px-4 text-lg font-bold !text-[#0b1e1f] !no-underline hover:bg-[#cb6a3d] focus-visible:outline-2 focus-visible:outline-offset-2" />
+        className="inline-flex min-h-14 w-[190px] items-center justify-center bg-[#e27b4b] px-4 text-center text-lg font-bold text-[#0b1e1f] no-underline hover:bg-[#cb6a3d] focus-visible:outline-2 focus-visible:outline-offset-2" />
     </div>
   </section>;
 
   if (compact) return <section data-skoove-promotion="top" className={`bg-[var(--promotion-bg)] px-4 py-2 text-[var(--promotion-text)] ${visibility}`} style={style}>
     <div className="mx-auto flex min-h-12 max-w-[77.5rem] flex-wrap items-center justify-center gap-x-3 gap-y-2">
       {picture}
+      {content.topic && !slimDesktop && <span data-cms-field="topic" className="rounded-full bg-[#2ec39f] px-2.5 py-1 text-xs font-bold text-[#103133]">{content.topic}</span>}
       {content.title && <strong data-cms-field="title" className="text-base leading-tight">{content.title}</strong>}
-      {content.description && <span data-cms-field="description" className="text-xs text-[var(--promotion-secondary)]">{content.description}</span>}
+      {content.description && !slimDesktop && <span data-cms-field="description" className="text-xs text-[var(--promotion-secondary)]">{content.description}</span>}
       <ActionLink action={button} field="buttonLabel" className={buttonClass} />
-      {reassurance}
+      {!slimDesktop && reassurance}
     </div>
   </section>;
 
   const placement = top ? "top" : sidebar ? "sidebar" : bottom ? "bottom" : "inline";
-  return <section data-skoove-promotion={placement} className={`not-prose ${visibility} ${bottom ? "mx-auto my-8 w-full max-w-[77.5rem] px-4" : inline ? "@container my-7" : ""}`}>
+  return <section data-skoove-promotion={placement} data-skoove-tablet-sidebar={sidebar && content.showOnTablet ? "" : undefined} className={`not-prose ${visibility} ${bottom ? "mx-auto my-8 w-full max-w-[77.5rem] px-4" : inline ? "@container my-7 max-[544px]:mx-[15px]" : ""}`}>
     <div style={style} className={`relative overflow-hidden bg-[var(--promotion-bg)] ${top ? "" : "rounded-[20px]"} text-[var(--promotion-text)] ${inline && picture ? "grid @min-[600px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : ""} ${!inline && !sidebar && picture ? "grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""}`}>
       {picture && <div className={`relative overflow-hidden ${dark ? "after:pointer-events-none after:absolute after:inset-0 after:bg-linear-to-b after:from-transparent after:from-55% after:to-[var(--promotion-bg)]" : ""} ${dark && inline ? "aspect-[2/1] @min-[600px]:aspect-auto @min-[600px]:min-h-44 @min-[600px]:after:bg-linear-to-r" : dark ? "aspect-[6/5]" : ""}`}>{picture}</div>}
       <div className="grid min-w-0 content-center justify-items-start gap-3 p-[22px]">
-        {content.topic && <p data-cms-field="topic" className="!m-0 w-fit rounded-full bg-[#2ec39f] px-2.5 py-1 text-xs font-bold !text-[#103133]">{content.topic}</p>}
-        {content.title && <h2 data-cms-field="title" className="!m-0 text-2xl font-black leading-tight !text-inherit">{content.title}</h2>}
-        {content.description && <p data-cms-field="description" className="!m-0 text-base leading-snug !text-[var(--promotion-secondary)]">{content.description}</p>}
+        {content.topic && <p data-cms-field={field("topic")} className="!m-0 w-fit rounded-full bg-[#2ec39f] px-2.5 py-[5px] text-xs leading-[1.3] font-bold !text-[#0b1e1f]">{content.topic}</p>}
+        {content.title && <h2 data-cms-field={field("title")} className={`!m-0 leading-tight !text-inherit ${sidebar ? "text-[23px] font-black" : "text-2xl font-black"}`}>{content.title}</h2>}
+        {content.description && <p data-cms-field={field("description")} className="!m-0 text-[16.5px] leading-[1.45] !text-[var(--promotion-secondary)]">{content.description}</p>}
         {!!content.features?.length && <ul className="!m-0 grid list-disc gap-2 pl-5 text-sm !text-[var(--promotion-secondary)]">{content.features.map((feature, index) => <li key={index}>
           <strong data-cms-field={`features.${index}.title`} className="!text-inherit">{feature.title}</strong>{" "}
           <span data-cms-field={`features.${index}.text`}>{feature.text}</span>
         </li>)}</ul>}
-        <ActionLink action={button} field="buttonLabel" className={buttonClass} />
-        {content.ends && <p data-cms-field="ends" className="!m-0 text-xs !text-[var(--promotion-secondary)]">{content.ends}</p>}
+        <ActionLink action={button} field={field("buttonLabel")} className={buttonClass} />
+        {content.ends && <p data-cms-field={field("ends")} className="!m-0 text-xs !text-[var(--promotion-secondary)]">{content.ends}</p>}
         {reassurance}
         {content.offerTitle && <h3 data-cms-field="offerTitle" className="!m-0 text-lg font-bold !text-inherit">{content.offerTitle}</h3>}
         {content.offerDescription && <p data-cms-field="offerDescription" className="!m-0 text-sm !text-[var(--promotion-secondary)]">{content.offerDescription}</p>}

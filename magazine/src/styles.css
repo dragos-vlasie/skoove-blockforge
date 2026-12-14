@@ -2,6 +2,18 @@
 @source "../app";
 @source ".";
 
+:root {
+  --site-standard-article-weight: 900;
+  --site-standard-article-tracking: normal;
+  --site-standard-article-line-height: 44px;
+}
+
+@media (width >= 545px) {
+  :root {
+    --site-standard-article-line-height: 44.4px;
+  }
+}
+
 /* The Skoove magazine uses the same reading column for the article header and body. */
 [data-article-header]:not(:has(> figure)),
 div:has(> [data-article-body]) {
@@ -21,7 +33,7 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
   @apply pt-3 sm:pt-6;
 
   h1 {
-    @apply mt-0 text-start text-[2rem] font-bold leading-tight md:text-[2.3125rem];
+    @apply mt-0 text-start text-[2rem] font-bold leading-[44px] tracking-normal md:text-[2.3125rem];
   }
 
   nav {
@@ -41,27 +53,193 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
   @apply max-w-none;
 }
 
-[data-article-body] [data-article-text] > div h2 {
-  @apply text-[1.5625rem] leading-tight md:text-[1.75rem];
+/* Preserve the reading rhythm for WordPress rich text split into editable blocks. */
+[data-article-body] [data-article-text] > div {
+  h2 {
+    @apply my-5 pb-[var(--article-h2-bottom,0px)] pt-[var(--article-h2-top,0px)] text-[25px] leading-[1.6] font-bold min-[922px]:text-[28px];
+  }
+
+  h3 {
+    @apply mt-2.5 mb-[5px] pt-[var(--article-h3-top,0px)] text-xl leading-[1.6] font-bold min-[545px]:pt-2.5 min-[922px]:text-[25px];
+  }
+
+  h4 {
+    @apply m-0 text-[18.24px] leading-[2.96] font-bold min-[922px]:text-xl;
+  }
+
+  p {
+    @apply mt-0 mb-[13px] text-[length:var(--article-prose-size,18px)] leading-[var(--article-prose-leading,1.5)];
+  }
+
+  :is(ol, ul) {
+    @apply mt-0 mb-[27px] ms-[25px] pe-0 ps-0 min-[922px]:mb-2.5 min-[922px]:ms-[60px];
+  }
+
+  li {
+    @apply m-0 p-0 text-lg leading-[var(--article-prose-leading,1.5)];
+  }
+
+  li > p {
+    @apply m-0 p-0;
+  }
+
+  li > p + p {
+    @apply mt-[13px];
+  }
+
+  li :is(ol, ul) {
+    @apply mb-0 ms-6;
+  }
 }
 
-[data-article-body] [data-article-text] > div h3 {
-  @apply text-xl leading-snug md:text-2xl;
+[data-article-body] > [data-blockforge-block-type="SPACER"]:has([data-article-line-space]) + [data-blockforge-block-type="IMAGE_GALLERY"] section {
+  @apply mt-0;
 }
 
-[data-article-body] [data-article-text] > div p {
-  @apply text-lg leading-[1.5];
+[data-article-prose="loose"] {
+  --article-prose-size: 18.24px;
+  --article-prose-leading: 1.8;
+  [data-article-text] a {
+    @apply font-normal text-[#228977] no-underline hover:underline;
+  }
+
+  @media (width < 922px) {
+    [data-article-body] [data-article-text] > div p:not(:has(> a:only-child)) {
+      @apply mb-0;
+    }
+
+    :is([data-skoove-youtube], [data-skoove-vimeo]) {
+      @apply mx-[15px] w-auto;
+    }
+  }
+}
+
+[data-article-body] [data-article-editorial-columns] [data-article-text] > div {
+  h3 {
+    @apply mt-0 pt-2.5;
+  }
+
+  :is(ul, ol) {
+    @apply m-0 list-none space-y-0 p-0;
+  }
+
+  li:not(:has(ul, ol)) {
+    @apply mb-2 ps-5;
+
+    > p:first-child {
+      @apply -indent-5;
+    }
+  }
+}
+
+[data-article-heading-spacing] {
+  --article-h2-bottom: 5px;
+  @media (width >= 545px) {
+    --article-h2-top: 10px;
+  }
+}
+
+[data-article-heading-spacing="inset"] {
+  --article-h2-top: 10px;
+  --article-h3-top: 10px;
+}
+
+/* Astra switches to its cropped reading layout before the desktop masthead. */
+@media (545px <= width < 922px) {
+  article:has(> [data-article-header]) {
+    --article-header-gutter: 20px;
+    --article-body-gutter: 20px;
+    --article-body-top: 10px;
+    --article-feature-top: 17px;
+
+    > [data-article-header]:not(:has(> figure)),
+    > div:has(> [data-article-body]) {
+      @apply max-w-none px-5!;
+    }
+
+    > [data-article-header]:not(:has(> figure)) {
+      @apply pt-2.5! pb-0;
+
+      > div {
+        @apply w-full max-w-none p-0!;
+      }
+
+      h1 {
+        @apply m-0 px-2.5 text-[37px];
+      }
+
+      nav[data-skoove-breadcrumbs="desktop"] {
+        @apply hidden!;
+      }
+
+      > div figure {
+        @apply mt-[17px];
+      }
+
+      [data-article-featured-crop] {
+        @apply h-[var(--article-image-desktop)]!;
+      }
+    }
+
+    > div:has(> [data-article-body]) {
+      @apply pt-2.5!;
+    }
+
+    [data-article-body] {
+      @apply max-w-none!;
+    }
+
+    [data-article-text] {
+      @apply px-0!;
+    }
+  }
+
+  article:has(> [data-article-header]):has(> div > [data-article-sidebar] [data-skoove-tablet-sidebar]) {
+    --article-header-gutter: 0px;
+    @apply grid grid-cols-[20px_minmax(0,3fr)_minmax(0,1fr)_20px];
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    > [data-article-header] {
+      @apply px-0!;
+      grid-area: 2 / 2;
+    }
+
+    > div:has(> [data-article-body]) {
+      @apply contents;
+    }
+
+    [data-article-body] {
+      @apply pb-12 pt-2.5;
+      grid-area: 3 / 2;
+    }
+
+    [data-article-sidebar] {
+      @apply grid! self-start;
+      grid-area: 2 / 3 / 4;
+
+      [data-skoove-tablet-sidebar] {
+        @apply ms-[15px];
+      }
+    }
+  }
+}
+
+[data-article-body] > [data-blockforge-block-type="CUSTOM:SKOOVE_YOUTUBE"]:first-child [data-skoove-youtube] {
+  @apply mt-0 mb-[39px];
 }
 
 /* Keep the sticky sidebar beside the header and body when the row can hold both. */
 article:has(> [data-article-header]):not(:has(> [data-article-header] > figure)) {
-  --site-background: #fcfcfc;
+  --site-background: #fff;
 }
 
 @media (width >= 80rem) {
   article:not(:has([data-skoove-article-breadcrumbs])):has(> :is([data-article-header]:first-child, div:first-child + [data-article-header])):not(:has(> [data-article-header] > figure)):has(> div > [data-article-body] + [data-article-sidebar]:not([class~="lg:col-start-1"]) [data-skoove-promotion="sidebar"]) {
     display: grid;
-    grid-template-columns: minmax(2rem, calc((100% - 70rem) / 2)) minmax(0, 50.625rem) clamp(2.375rem, 5.2vw, 4.6875rem) minmax(0, 18.4375rem) minmax(2rem, 1fr);
+    grid-template-columns: minmax(2rem, calc((100% - 70rem) / 2)) minmax(0, 50.625rem) clamp(2.375rem, 4.35vw, 3.75rem) minmax(0, 19.375rem) minmax(2rem, 1fr);
 
     > * {
       grid-column: 1 / -1;
@@ -82,30 +260,38 @@ article:has(> [data-article-header]):not(:has(> [data-article-header] > figure))
     }
 
     > div > [data-article-sidebar] {
-      @apply top-24 mt-14 self-start;
+      @apply top-24 mt-14 ps-[15px] self-start;
       grid-area: 2 / 4 / 4;
     }
   }
 }
 
 @font-face {
-  font-family: "Skoove Lato";
-  src: url("/fonts/skoove-lato-regular.woff2") format("woff2");
+  font-family: Lato;
+  src: url("/fonts/lato-latin-400-normal.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Skoove Lato";
-  src: url("/fonts/skoove-lato-bold.woff2") format("woff2");
+  font-family: Lato;
+  src: url("/fonts/lato-latin-700-normal.woff2") format("woff2");
   font-style: normal;
-  font-weight: 700 900;
+  font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Skoove Lato";
+  font-family: Lato;
+  src: url("/fonts/lato-latin-900-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Lato;
   src: url("/fonts/skoove-lato-italic.woff2") format("woff2");
   font-style: italic;
   font-weight: 400;
@@ -133,8 +319,8 @@ article:has([data-skoove-article-breadcrumbs]):has(> [data-article-header]) {
   background-color: #fff;
   --site-text: #103133;
   --site-heading: #103133;
-  --font-heading: "Skoove Lato", Arial, sans-serif;
-  font-family: "Skoove Lato", Arial, sans-serif;
+  --font-heading: Lato, Arial, sans-serif;
+  font-family: Lato, Arial, sans-serif;
 
   > [data-article-header]:not(:has(> figure)) {
     @apply !p-0;
@@ -144,7 +330,7 @@ article:has([data-skoove-article-breadcrumbs]):has(> [data-article-header]) {
     }
 
     h1 {
-      @apply m-0 max-w-none px-2.5 pt-[25px] text-[32px] leading-[44px] font-black tracking-normal text-wrap;
+      @apply m-0 max-w-none px-2.5 pt-[25px] text-[32px] leading-[44px] font-bold tracking-normal text-wrap;
     }
 
     > div figure {
@@ -168,14 +354,6 @@ article:has([data-skoove-article-breadcrumbs]):has(> [data-article-header]) {
     @apply max-w-none;
   }
 
-  [data-article-body] [data-article-text] > div h2 {
-    @apply text-[1.75rem] leading-tight;
-  }
-
-  [data-article-body] [data-article-text] > div p {
-    @apply text-lg leading-[1.5];
-  }
-
   [data-skoove-youtube-lead] {
     @apply mx-auto mb-4 mt-2.5 max-w-[680px];
   }
@@ -197,12 +375,8 @@ article:has([data-skoove-article-breadcrumbs]):has(> [data-article-header]) {
   }
 
   @media (width < 922px) {
-    [data-article-text] :is(p, h2, h3, h4, ul, ol, blockquote) {
+    [data-article-text] :is(p, h2, h3, h4, blockquote) {
       @apply px-2.5;
-    }
-
-    [data-article-text] :is(ul, ol) {
-      @apply ps-8;
     }
   }
 
@@ -224,7 +398,7 @@ article:has([data-skoove-article-breadcrumbs]):has(> [data-article-header]) {
       @apply max-w-none;
 
       h1 {
-        @apply pe-[50px] ps-0 pt-2.5 text-[37px] leading-[1.2];
+        @apply pe-[50px] ps-0 pt-2.5 text-[37px] leading-[44.4px];
       }
 
       > div figure {
