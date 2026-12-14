@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { commitFromPush, productionBuildForCommit, verifyDeployment, verifyReport, waitForProductionBuild } from "./share-release.mjs";
+import { commitFromPush, productionBuildForCommit, verifyDeployment, verifyStagedRoutes, waitForProductionBuild } from "./share-release.mjs";
 
 const sha = "6f94ae3166f220339a861826dbeb4cf685c1f11b";
 const id = "dpl_293CxZm9xyRT8uv3658xiKsnXjPr";
@@ -62,21 +62,23 @@ test("rejects mismatched deployment metadata and untrusted deployment domains", 
   }
 });
 
-test("requires all 130 stock Lighthouse runs for the exact deployment and enforces the thresholds", () => {
-  const report = {
-    passed: true,
-    options: { base: origin, renderer: "stock" },
-    results: paths.flatMap(path => ["mobile", "desktop"].flatMap(device =>
-      [1, 2, 3, 4, 5].map(run => ({ path, device, run, score: 95, metrics: { lcpMs: 1999, cls: 0.1 } })))),
-  };
-  const pass = (item, score, lcp, cls) => item.score >= score && item.metrics.lcpMs < lcp && item.metrics.cls <= cls;
-  assert.equal(report.results.length, 130);
-  assert.doesNotThrow(() => verifyReport(report, origin, paths, pass));
-  assert.throws(() => verifyReport(report, "https://example.net", paths, pass), /different host/);
-  assert.throws(() => verifyReport({ ...report, passed: false }, origin, paths, pass), /gate failed/);
-  const rest = report.results.slice(1);
-  assert.throws(() => verifyReport({ ...report, results: rest }, origin, paths, pass), /missing/);
-  assert.throws(() => verifyReport({ ...report, results: [rest[0], ...rest] }, origin, paths, pass), /duplicated/);
-  const failed = { ...report.results[0], metrics: { lcpMs: 2000, cls: 0.1 } };
-  assert.throws(() => verifyReport({ ...report, results: [failed, ...rest] }, origin, paths, pass), /run failed/);
+test("releases only this deployment after every staged route passes indexing and runtime checks", () => {
+  const release = { id, sha, origin };
+  const expected = ["/blog/", ...paths];
+  const runtime = "a".repeat(64);
+  const records = expected.map(path => ({ path, robots: "noindex, nofollow", runtime }));
+  const proof = { id, sha, runtime, records };
+  assert.doesNotThrow(() => verifyStagedRoutes(proof, release, expected));
+  assert.throws(() => verifyStagedRoutes({ ...proof, id: "dpl_other" }, release, expected), /this deployment/);
+  assert.throws(() => verifyStagedRoutes({ ...proof, sha: "b".repeat(40) }, release, expected), /this commit/);
+  assert.throws(() => verifyStagedRoutes({ ...proof, records: records.slice(1) }, release, expected), /incomplete/);
+  assert.throws(() => verifyStagedRoutes({ ...proof, records: [records[1], ...records.slice(1)] }, release, expected), /incomplete/);
+  for (const robots of ["index", "", "googlebot: noindex", "googlebot: nofollow, noindex", "noindex, googlebot:index"]) {
+    assert.throws(() => verifyStagedRoutes({
+      ...proof, records: [{ ...records[0], robots }, ...records.slice(1)],
+    }, release, expected), /must send noindex/);
+  }
+  assert.throws(() => verifyStagedRoutes({
+    ...proof, records: [{ ...records[0], runtime: "b".repeat(64) }, ...records.slice(1)],
+  }, release, expected), /must use the verified runtime/);
 });

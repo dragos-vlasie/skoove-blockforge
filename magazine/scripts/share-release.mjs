@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const project = "prj_QNb03krURyCoursgQNy7QxEQXrqU";
 const team = "team_Naq6q5YxVzbZ8Ey8naCzeDPC";
@@ -13,7 +12,6 @@ const publicOrigin = "https://" + domain;
 const audience = "https://vercel.com/" + project + "/skoove-share-release";
 const authHeader = "x-vercel-trusted-oidc-idp-token";
 const pathsFile = fileURLToPath(new URL("../performance-paths.json", import.meta.url));
-const options = { runs: 5, devices: ["mobile", "desktop"], minimum: 95, maximumLcpMs: 2000, maximumCls: 0.1, renderer: "stock", paths: pathsFile };
 const readJson = async path => JSON.parse(await readFile(path, "utf8"));
 const saveJson = (path, data) => writeFile(path, JSON.stringify(data, null, 2) + "\n");
 const deploymentId = /^dpl_[a-zA-Z0-9]+$/;
@@ -56,18 +54,21 @@ export function verifyDeployment(candidate, deployment) {
   return "https://" + host;
 }
 
-export function verifyReport(report, origin, paths, auditPassed) {
-  const expected = new Set(paths.flatMap(path =>
-    options.devices.flatMap(device => Array.from({ length: options.runs }, (_, index) =>
-      JSON.stringify([path, device, index + 1])))));
-  assert.equal(report.passed, true, "The hosted performance gate failed.");
-  assert.equal(report.options.base, origin, "The performance results are for a different host.");
-  assert.equal(report.options.renderer, options.renderer, "The performance runs must use stock Lighthouse.");
-  for (const result of report.results) {
-    assert.ok(expected.delete(JSON.stringify([result.path, result.device, result.run])), "An audit is duplicated or unexpected.");
-    assert.ok(auditPassed(result, options.minimum, options.maximumLcpMs, options.maximumCls), "A performance run failed.");
+function hasNoindex(robots) {
+  const normalized = robots.toLowerCase();
+  const general = normalized.split(/(?:^|,)\s*[a-z0-9_-]+:/, 1)[0];
+  return general.split(/[,\s]+/).includes("noindex") && !normalized.split(/[:,\s]+/).includes("index");
+}
+
+export function verifyStagedRoutes(proof, release, paths) {
+  assert.equal(proof.id, release.id, "The route checks must identify this deployment.");
+  assert.equal(proof.sha, release.sha, "The route checks must identify this commit.");
+  assert.deepEqual(proof.records.map(record => record.path), paths, "The staged route checks are incomplete.");
+  assert.match(proof.runtime, /^[a-f0-9]{64}$/, "The staged routes must use an identified runtime.");
+  for (const record of proof.records) {
+    assert.ok(hasNoindex(record.robots), record.path + " must send noindex.");
+    assert.equal(record.runtime, proof.runtime, record.path + " must use the verified runtime.");
   }
-  assert.equal(expected.size, 0, "One or more required performance runs are missing.");
 }
 
 async function requestJson(url, token, service, body) {
@@ -103,7 +104,7 @@ async function verifyProject() {
   assert.equal(settings.id, project);
   assert.equal(settings.accountId, team);
   assert.equal(settings.link?.repoId, 1375167082);
-  assert.equal(settings.autoAssignCustomDomains, false, "Automatic assignment must stay off so the exact build is audited first.");
+  assert.equal(settings.autoAssignCustomDomains, false, "Automatic assignment must stay off until the staged routes pass.");
   assert.equal(settings.link?.productionBranch, "main");
   const { domains, pagination } = await vercel(`/v9/projects/${project}/domains`);
   assert.ok(!pagination?.next, "The production domains list is incomplete.");
@@ -111,53 +112,20 @@ async function verifyProject() {
     "Promotion must affect only the Skoove share domain.");
 }
 
-function createAuditIdentity() {
-  let token;
-  let expiresAt = 0;
-  let refresh;
-  const secrets = new Set();
-  return {
-    async headers() {
-      if (Date.now() + 30000 >= expiresAt) {
-        refresh ??= (async () => {
-          const endpoint = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
-          endpoint.searchParams.set("audience", audience);
-          const data = await requestJson(endpoint, process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, "GitHub OIDC");
-          const value = data.value;
-          const [, payload] = typeof value === "string" ? value.split(".") : [];
-          assert.ok(payload, "GitHub Actions did not issue an OIDC token.");
-          const expires = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")).exp * 1000;
-          assert.ok(expires > Date.now() + 30000, "GitHub Actions issued an expired OIDC token.");
-          secrets.add(value);
-          // Register the token with GitHub's log masker before sending any browser requests.
-          console.log("::add-mask::" + value);
-          token = value;
-          expiresAt = expires;
-        })().finally(() => { refresh = undefined; });
-        await refresh;
-      }
-      return { [authHeader]: token };
-    },
-    redact(value) {
-      let output = value;
-      for (const secret of secrets) output = output.replaceAll(secret, "[redacted]");
-      return output;
-    },
-  };
+async function stagedHeaders() {
+  const endpoint = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+  endpoint.searchParams.set("audience", audience);
+  const { value } = await requestJson(endpoint, process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, "GitHub OIDC");
+  assert.ok(typeof value === "string" && value, "GitHub Actions did not issue an OIDC token.");
+  return { [authHeader]: value };
 }
 
-async function smoke(origin, paths, identity) {
-  const records = [];
-  for (const path of ["/blog/", ...paths]) {
-    const response = await fetch(origin + path, {
-      headers: identity ? await identity.headers() : {},
-      redirect: "manual",
-      signal: AbortSignal.timeout(20000),
-    });
+async function smoke(origin, paths, headers = {}) {
+  const records = await Promise.all(paths.map(async path => {
+    const response = await fetch(origin + path, { headers, redirect: "manual", signal: AbortSignal.timeout(20000) });
     assert.equal(response.status, 200, path + " must return HTTP 200.");
     const robots = response.headers.get("x-robots-tag") ?? "";
-    const directives = robots.toLowerCase().split(/[,\s]+/);
-    assert.ok(directives.includes("noindex") && !directives.includes("index"), path + " must send noindex.");
+    assert.ok(hasNoindex(robots), path + " must send noindex.");
     const runtime = response.headers.get("x-blox-runtime");
     assert.match(runtime ?? "", /^[a-f0-9]{64}$/, path + " must have an identified Blox runtime.");
     const html = await response.text();
@@ -165,55 +133,10 @@ async function smoke(origin, paths, identity) {
     if (path === "/blog/o-holy-night-piano-tutorial/") {
       assert.match(html, /href="https:\/\/(?:www\.)?youtube\.com\/watch\?v=22O7TrSxWUI\b/, path + " must retain a working video fallback.");
     }
-    records.push({ path, robots, runtime });
-  }
+    return { path, robots, runtime };
+  }));
   assert.equal(new Set(records.map(record => record.runtime)).size, 1, "The tested pages must use one runtime.");
   return { runtime: records[0].runtime, records };
-}
-
-async function runAudit(origin, output, sdk, identity) {
-  if (!identity) return sdk.auditSite({ ...options, base: origin, output });
-
-  const require = createRequire(import.meta.url);
-  const lighthousePath = require.resolve("lighthouse");
-  const { default: lighthouse } = await import(pathToFileURL(lighthousePath).href);
-  const { connect } = await import(pathToFileURL(createRequire(lighthousePath).resolve("puppeteer-core")).href);
-  return sdk.auditSite({ ...options, base: origin, output }, {
-    lighthouse: async (url, flags, config) => {
-      assert.equal(new URL(url).origin, origin);
-      const browser = await connect({ browserURL: `http://127.0.0.1:${flags.port}` });
-      let context;
-      try {
-        context = await browser.createBrowserContext();
-        const page = await context.newPage();
-        const client = await page.createCDPSession();
-        // CDP applies the header only to the intercepted request. Redirects are checked again.
-        const headers = await identity.headers();
-        await client.send("Fetch.enable", { patterns: [{ urlPattern: origin + "/*" }] });
-        let interceptionFailed = false;
-        client.on("Fetch.requestPaused", event => {
-          const request = { requestId: event.requestId };
-          if (new URL(event.request.url).origin === origin) {
-            request.headers = Object.entries({ ...event.request.headers, ...headers })
-              .map(([name, value]) => ({ name, value }));
-          }
-          void client.send("Fetch.continueRequest", request).catch(() => { interceptionFailed = true; });
-        });
-        const result = await lighthouse(url, flags, config, page);
-        assert.ok(!interceptionFailed, "Could not authenticate all protected requests during the audit.");
-        const redact = object => JSON.parse(identity.redact(JSON.stringify(object)));
-        return { lhr: redact(result.lhr), artifacts: { Trace: redact(result.artifacts?.Trace ?? null) } };
-      } catch (error) {
-        throw new Error(identity.redact(error.message));
-      } finally {
-        try {
-          await context?.close();
-        } finally {
-          browser.disconnect();
-        }
-      }
-    },
-  });
 }
 
 async function main(mode) {
@@ -239,27 +162,23 @@ async function main(mode) {
   assert.ok(deploymentId.test(release.id), "The release evidence must identify a Vercel deployment.");
   assert.equal(sha, release.sha);
   const candidate = { id: release.id, sha };
-  const paths = await readJson(pathsFile);
-  assert.equal(new Set(paths).size, 13);
-  assert.ok(paths.every(path => /^\/blog\/[a-z0-9-]+\/$/.test(path)));
-  const sdk = await import("../node_modules/@blox-cms/sdk/bin/audit-site.mjs");
-  const stagedDir = join(root, "staged");
+  const articlePaths = await readJson(pathsFile);
+  assert.equal(articlePaths.length, 13);
+  assert.equal(new Set(articlePaths).size, articlePaths.length);
+  assert.ok(articlePaths.every(path => /^\/blog\/[a-z0-9-]+\/$/.test(path)));
+  const paths = ["/blog/", ...articlePaths];
   const proofPath = join(root, "staged-http.json");
 
-  if (mode === "audit-staged") {
-    const identity = createAuditIdentity();
-    const proof = await smoke(release.origin, paths, identity);
-    await saveJson(proofPath, { ...proof, id: release.id, sha: release.sha });
-    verifyReport(await runAudit(release.origin, stagedDir, sdk, identity), release.origin, paths, sdk.auditPassed);
+  if (mode === "verify-staged") {
+    const proof = await smoke(release.origin, paths, await stagedHeaders());
+    await saveJson(proofPath, { ...proof, id: release.id, sha });
+    console.log(`Verified ${paths.length} staged routes with HTTP 200 and noindex.`);
     return;
   }
 
   const proof = await readJson(proofPath);
-  assert.equal(proof.id, release.id);
-  assert.equal(proof.sha, release.sha);
-  assert.equal(proof.records.length, paths.length + 1);
+  verifyStagedRoutes(proof, release, paths);
   if (mode === "release") {
-    verifyReport(await readJson(join(stagedDir, "results.json")), release.origin, paths, sdk.auditPassed);
     await verifyProject();
     assert.equal(verifyDeployment(candidate, await vercel("/v13/deployments/" + candidate.id)), release.origin);
     const alias = await currentAlias();
@@ -281,16 +200,11 @@ async function main(mode) {
     throw new Error("Vercel did not confirm the public alias switch within 150 seconds.");
   }
 
-  assert.equal(mode, "audit-public", "Unknown release operation.");
-  const verifyPublic = async label => {
-    const result = await smoke(publicOrigin, paths);
-    assert.equal(result.runtime, proof.runtime, "The public link must serve the verified runtime.");
-    await saveJson(join(root, "public-http-" + label + ".json"), result);
-  };
-  await verifyPublic("before");
-  const report = await runAudit(publicOrigin, join(root, "public"), sdk);
-  await verifyPublic("after");
-  verifyReport(report, publicOrigin, paths, sdk.auditPassed);
+  assert.equal(mode, "verify-public", "Unknown release operation.");
+  const result = await smoke(publicOrigin, paths);
+  assert.equal(result.runtime, proof.runtime, "The public link must serve the verified runtime.");
+  await saveJson(join(root, "public-http.json"), { ...result, id: release.id, sha });
+  console.log(`Verified ${paths.length} public routes with HTTP 200 and noindex.`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

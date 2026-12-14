@@ -10,7 +10,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "blox-generate-extensions && blox-build-public --inline-fonts && tsc --noEmit",
-    "audit:performance": "blox-audit-site"
+    "audit:performance": "blox-audit-site --base http://127.0.0.1:4200 --paths performance-paths.json"
   },
   "dependencies": {
     "@blox-cms/preview": "file:vendor/blox-cms-preview-0.1.2.tgz",

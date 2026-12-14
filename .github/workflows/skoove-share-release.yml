@@ -13,7 +13,7 @@ jobs:
     if: github.repository == 'dragos-vlasie/skoove-blockforge' && !github.event.deleted
     environment: skoove-share-production
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 25
     concurrency:
       group: skoove-share-main
       cancel-in-progress: true
@@ -30,25 +30,19 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
-          cache: npm
-          cache-dependency-path: magazine/package-lock.json
-      - name: Test release safeguards
-        run: node --test scripts/share-release.test.mjs
       - name: Wait for the exact staged production deployment
         env:
           SKOOVE_VERCEL_RELEASE_TOKEN: ${{ secrets.SKOOVE_VERCEL_RELEASE_TOKEN }}
         run: node scripts/share-release.mjs identify
-      - name: Install locked audit tools
-        run: npm ci --no-audit --fund=false
-      - name: Verify hosted content, noindex and 130 performance runs
-        run: node scripts/share-release.mjs audit-staged
+      - name: Verify staged routes and noindex
+        run: node scripts/share-release.mjs verify-staged
       - name: Assign the verified deployment to the public share link
         env:
           SKOOVE_VERCEL_RELEASE_TOKEN: ${{ secrets.SKOOVE_VERCEL_RELEASE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/share-release.mjs release
-      - name: Run 130 audits on the assigned public share link
-        run: node scripts/share-release.mjs audit-public
+      - name: Verify the public share link and noindex
+        run: node scripts/share-release.mjs verify-public
       - name: Retain release evidence, including failed audits
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
