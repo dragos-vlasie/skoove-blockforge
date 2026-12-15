@@ -65,7 +65,8 @@ export default function SkoovePromotion({ block, content, fieldPrefix = "" }: { 
   const visibility = content.mobileHidden ? "hidden min-[922px]:block" : content.desktopOnly ? "hidden md:block" : "";
   const dark = content.style === "dark";
   const button = { label: content.buttonLabel || "", href: content.buttonHref || "", newTab: content.buttonNewTab };
-  const buttonClass = `inline-flex! min-h-11 flex-wrap items-center justify-center gap-2 bg-[#e27b4b] px-3.5 py-2 text-center leading-[1.3] font-bold no-underline! hover:bg-[#cb6a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${dark || compact ? "text-white! [text-shadow:0_1px_2px_#783816]" : "text-[#0b1e1f]!"} ${compact ? "min-w-36 rounded-full text-sm" : sidebar ? "min-h-12 w-full" : "min-h-12 rounded-xl"}`;
+  const buttonBase = "inline-flex! min-h-11 items-center justify-center bg-[#e27b4b] text-center leading-[1.3] font-bold no-underline! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
+  const buttonClass = `${buttonBase} flex-wrap gap-2 px-3.5 py-2 hover:bg-[#cb6a3d] ${dark ? "text-white! [text-shadow:0_1px_2px_#783816]" : "text-[#0b1e1f]!"} ${sidebar ? "min-h-12 w-full" : "min-h-12 rounded-xl"}`;
   const configuredBackground = content.background;
   const background = configuredBackground && /^#[\da-f]{6}$/i.test(configuredBackground)
     ? configuredBackground
@@ -112,7 +113,8 @@ export default function SkoovePromotion({ block, content, fieldPrefix = "" }: { 
       {content.topic && !slimDesktop && <span data-cms-field="topic" className="rounded-full bg-[#2ec39f] px-2.5 py-1 text-xs font-bold text-[#103133]">{content.topic}</span>}
       {content.title && <strong data-cms-field="title" className="text-base leading-tight">{content.title}</strong>}
       {content.description && !slimDesktop && <span data-cms-field="description" className="text-xs text-[var(--promotion-secondary)]">{content.description}</span>}
-      <ActionLink action={button} field="buttonLabel" className={buttonClass} />
+      <ActionLink action={button} field="buttonLabel"
+        className={`${buttonBase} gap-2.5 rounded-[999px] px-5 py-3 text-sm text-white! [text-shadow:none] [&>span]:size-5 [&>span]:before:inset-x-0.5 [&>span]:after:right-1`} />
       {!slimDesktop && reassurance}
     </div>
   </section>;

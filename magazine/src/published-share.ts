@@ -14,7 +14,17 @@ export function getShareSnapshot() {
   localSnapshot ??= readFile(join(process.cwd(), "content", "published.json.gz")).then(bytes => {
     const snapshot = JSON.parse(gunzipSync(bytes).toString("utf8"));
     if (snapshot.releaseId !== manifest.releaseId) throw new Error("The packaged Skoove snapshot does not match the reviewed release.");
-    return { graph: parseContentGraph(snapshot.graph, "Verified Skoove published release"), sitemap: snapshot.sitemap };
+    const graph = parseContentGraph(snapshot.graph, "Verified Skoove published release");
+    // Omit the imported WordPress trial campaign from this share release in every locale.
+    for (const document of [...graph.pages, ...graph.entries]) {
+      document.blocks = document.blocks.filter(block => {
+        if (block.type !== "CUSTOM:SKOOVE_BOTTOM_BANNER") return true;
+        const href = block.content?.buttonHref;
+        return typeof href !== "string"
+          || URL.parse(href, graph.site.siteUrl)?.searchParams.get("coupon") !== "7d-blog-npd";
+      });
+    }
+    return { graph, sitemap: snapshot.sitemap };
   });
   return localSnapshot;
 }
