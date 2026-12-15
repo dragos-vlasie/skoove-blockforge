@@ -14,7 +14,7 @@ export type PromotionContent = {
   desktopOnly?: boolean;
   showOnTablet?: boolean;
   background?: string;
-  style?: "dark" | "light" | "slim";
+  style?: "dark" | "light" | "slim" | "musical-journey";
   buttonLabel?: string;
   buttonHref?: string;
   buttonNewTab?: boolean;
@@ -47,18 +47,55 @@ function readableColor(background: string, preferred: string) {
 
 function ActionLink({ action, field, className, arrow = true }: { action: Action; field: string; className: string; arrow?: boolean }) {
   if (!action.href || !action.label) return null;
-  return <a data-cms-field={field} className={className} href={action.href}
+  return <a data-cms-field={field} className={`${className} [text-shadow:none]`} href={action.href}
     target={action.newTab ? "_blank" : undefined} rel={action.newTab ? "noopener" : undefined}>
     {action.label}
     {arrow && <span aria-hidden="true" className="relative inline-block h-3.5 w-4 shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:-translate-y-1/2 before:border-t-2 after:absolute after:right-0.5 after:top-1/2 after:size-2 after:-translate-y-1/2 after:rotate-45 after:border-t-2 after:border-r-2" />}
   </a>;
 }
 
-export default function SkoovePromotion({ block, content, fieldPrefix = "" }: { block: { type: string }; content: PromotionContent; fieldPrefix?: string }) {
+function MusicalJourney({ id, content, fieldPrefix }: { id?: string; content: PromotionContent; fieldPrefix: string }) {
+  const field = (name: string) => `${fieldPrefix}${name}`;
+  const button = { label: content.buttonLabel || "", href: content.buttonHref || "", newTab: content.buttonNewTab };
+  const buttonClass = "mx-auto mt-[30px] mb-2.5 block w-fit max-w-full bg-[#ff8a3c] px-[80px] py-5 text-center text-[19px] leading-none font-normal text-white! no-underline! focus-visible:outline-2 focus-visible:outline-offset-2";
+  const srcSet = content.image === "/article-media/footer-journey-720.webp"
+    ? "/article-media/footer-journey-360.webp 360w, /article-media/footer-journey-720.webp 720w" : undefined;
+
+  return <section id={id} data-skoove-promotion="bottom" className="not-prose relative mt-[30px] flow-root w-full bg-[#367471] pt-5 font-[family-name:Lato,sans-serif] text-white antialiased">
+    <img aria-hidden="true" alt="" src="/article-media/footer-journey-curve.jpg" loading="lazy" decoding="async" width={1440} height={196}
+      className="pointer-events-none absolute inset-0 size-full object-contain object-top" />
+    <div data-journey-content className="relative my-[30px] max-[767px]:px-[15px] max-[767px]:pt-5 max-[767px]:pb-[15px] min-[1281px]:mx-auto min-[1281px]:mt-0 min-[1281px]:mb-[70px] min-[1281px]:max-w-[1130px] min-[1281px]:pt-[90px]">
+      <div data-journey-row className="min-[940px]:flex min-[940px]:items-center">
+        <div data-journey-copy className="flow-root min-w-0 min-[940px]:flex-[1_1_150px]">
+          {content.title && <h2 data-cms-field={field("title")} className="mt-0 mb-10 pl-2.5 text-center text-[29px] leading-[1.2] font-semibold text-white min-[768px]:text-[38.6667px]">{content.title}</h2>}
+          {!!content.features?.length && <ul className="mt-0 mb-[.5em] ml-[1em] list-none p-0 text-[18.24px] min-[545px]:text-xl">
+            {content.features.map((feature, index) => <li key={index} className="relative mb-2.5 max-w-[652px] pl-[30px] text-[17px] leading-[1.75] before:absolute before:top-0 before:left-0 before:size-5 before:bg-[url(/article-media/footer-journey-check.png)] before:bg-contain before:bg-no-repeat before:content-['']">
+              <span className="relative -top-[9px]">
+                <strong data-cms-field={field(`features.${index}.title`)} className="font-bold">{feature.title}</strong>{" "}
+                <span data-cms-field={field(`features.${index}.text`)}>{feature.text}</span>
+              </span>
+            </li>)}
+          </ul>}
+          <ActionLink action={button} field={field("buttonLabel")} className={buttonClass} arrow={false} />
+          {content.links?.map((link, index) => <ActionLink key={index} action={link} field={field(`links.${index}.label`)} className={buttonClass} arrow={false} />)}
+        </div>
+        {content.image && <div className="relative flex min-w-0 flex-1 items-center justify-center">
+          <ResponsiveImage data-cms-field={field("image")} src={content.image} srcSet={srcSet} alt={content.imageAlt ?? ""}
+            width={content.imageWidth || undefined} height={content.imageHeight || undefined}
+            sizes="(max-width: 767px) calc(95vw - 28.5px), 450px" loading="lazy" decoding="async" fetchPriority="low"
+            className="block h-auto max-[767px]:mt-2.5 max-[767px]:w-[95%] min-[768px]:w-[450px] min-[768px]:max-w-full min-[768px]:pt-5 min-[940px]:absolute min-[940px]:right-0 min-[940px]:max-w-none" />
+        </div>}
+      </div>
+    </div>
+  </section>;
+}
+
+export default function SkoovePromotion({ block, content, fieldPrefix = "" }: { block: { id?: string; type: string }; content: PromotionContent; fieldPrefix?: string }) {
   const field = (name: string) => `${fieldPrefix}${name}`;
   const top = block.type === "CUSTOM:SKOOVE_TOP_BANNER";
   const sidebar = block.type === "CUSTOM:SKOOVE_SIDEBAR";
   const bottom = block.type === "CUSTOM:SKOOVE_BOTTOM_BANNER";
+  if (bottom && content.style === "musical-journey") return <MusicalJourney id={block.id} content={content} fieldPrefix={fieldPrefix} />;
   const inline = !top && !sidebar && !bottom;
   const compact = top && content.style === "slim";
   const slimDesktop = compact && content.mobileHidden;
@@ -66,7 +103,7 @@ export default function SkoovePromotion({ block, content, fieldPrefix = "" }: { 
   const dark = content.style === "dark";
   const button = { label: content.buttonLabel || "", href: content.buttonHref || "", newTab: content.buttonNewTab };
   const buttonBase = "inline-flex! min-h-11 items-center justify-center bg-[#e27b4b] text-center leading-[1.3] font-bold no-underline! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
-  const buttonClass = `${buttonBase} flex-wrap gap-2 px-3.5 py-2 hover:bg-[#cb6a3d] ${dark ? "text-white! [text-shadow:0_1px_2px_#783816]" : "text-[#0b1e1f]!"} ${sidebar ? "min-h-12 w-full" : "min-h-12 rounded-xl"}`;
+  const buttonClass = `${buttonBase} flex-wrap gap-2 px-3.5 py-2 hover:bg-[#cb6a3d] ${dark ? "text-white!" : "text-[#0b1e1f]!"} ${sidebar ? "min-h-12 w-full" : "min-h-12 rounded-xl"}`;
   const configuredBackground = content.background;
   const background = configuredBackground && /^#[\da-f]{6}$/i.test(configuredBackground)
     ? configuredBackground
@@ -114,7 +151,7 @@ export default function SkoovePromotion({ block, content, fieldPrefix = "" }: { 
       {content.title && <strong data-cms-field="title" className="text-base leading-tight">{content.title}</strong>}
       {content.description && !slimDesktop && <span data-cms-field="description" className="text-xs text-[var(--promotion-secondary)]">{content.description}</span>}
       <ActionLink action={button} field="buttonLabel"
-        className={`${buttonBase} gap-2.5 rounded-[999px] px-5 py-3 text-sm text-white! [text-shadow:none] [&>span]:size-5 [&>span]:before:inset-x-0.5 [&>span]:after:right-1`} />
+        className={`${buttonBase} gap-2.5 rounded-[999px] px-5 py-3 text-sm text-white! [&>span]:size-5 [&>span]:before:inset-x-0.5 [&>span]:after:right-1`} />
       {!slimDesktop && reassurance}
     </div>
   </section>;

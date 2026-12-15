@@ -8,18 +8,21 @@ const validHref = (href?: string) => href && /^(?:https?:\/\/|\/(?!\/))/iu.test(
 
 function ArticleAuthor({ content }: { content: Author }) {
   const href = validHref(content.href);
-  return <section data-skoove-author className="not-prose my-6 grid justify-items-center gap-[13px] border-t border-[var(--site-border)] pt-7 text-center text-lg leading-normal max-[544px]:px-[15px]">
+  return <><section data-skoove-author className="not-prose my-6 grid justify-items-center gap-[13px] border-t border-[var(--site-border)] pt-7 text-center text-lg leading-normal max-[544px]:px-[15px]">
     <p className="grid justify-items-center gap-[9px]">{content.label && <strong data-cms-field="label" className="block">{content.label}</strong>}
       {href ? <a href={href} data-cms-field="name" className="text-[#2ec39f] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">{content.name}</a> : <span data-cms-field="name">{content.name}</span>}
     </p>
     {content.image && <ResponsiveImage data-cms-field="image" src={content.image} alt={content.imageAlt ?? ""} width={content.imageWidth || 164} height={content.imageHeight || 164}
       sizes="164px" loading="lazy" className="aspect-square w-[164px] rounded-full object-cover" />}
-    {content.bio && <p data-cms-field="bio" className="w-full whitespace-pre-line text-start">{content.bio}</p>}
-    {content.credit && <p data-cms-field="credit">{content.credit}</p>}
+    {content.bio && <p data-cms-field="bio" className="mb-[12.6px] w-full whitespace-pre-line text-center leading-[36px]">{content.bio}</p>}
     {content.social?.length ? <ul className="flex flex-wrap justify-center gap-4">{content.social.map((link, index) => <li key={index}>
       <a href={validHref(link.href)} data-cms-field={`social.${index}.label`} className="underline underline-offset-2" target="_blank" rel="noopener">{link.label}</a>
     </li>)}</ul> : null}
-  </section>;
+  </section>
+    {content.credit && <aside data-skoove-author-credit data-cms-field="credit" className="not-prose my-[30px] w-full border-2 border-[#2ec39f] bg-[#f7f7f7] px-[15px] text-start text-[18.24px] leading-[1.8] whitespace-pre-line min-[545px]:py-2.5 min-[922px]:text-xl">
+      {content.credit}
+    </aside>}
+  </>;
 }
 
 function RelatedArticles({ content }: { content: Related }) {

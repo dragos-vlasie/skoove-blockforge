@@ -108,6 +108,27 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
     @apply border-[#d5d8dc];
   }
 
+  details > div {
+    @apply min-w-0 max-w-none px-2.5 py-3 text-wrap wrap-anywhere leading-[36px] text-[var(--site-text)] min-[545px]:p-[15px];
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+      details::details-content {
+        interpolate-size: allow-keywords;
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+        transition: block-size 260ms ease, opacity 200ms ease, content-visibility 260ms allow-discrete;
+      }
+
+      details[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+      }
+    }
+  }
+
   summary {
     @apply gap-3 p-3 text-[18.24px] leading-none font-bold min-[545px]:p-[15px] min-[922px]:text-xl;
   }
@@ -116,10 +137,11 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
     @apply relative mx-[0.1em] size-[0.8em] rotate-none rounded-full border-0 bg-[#2ec39f] text-transparent;
     @apply before:absolute before:inset-x-[20%] before:top-1/2 before:h-[2px] before:-translate-y-1/2 before:rounded-full before:bg-white;
     @apply after:absolute after:inset-y-[20%] after:left-1/2 after:w-[2px] after:-translate-x-1/2 after:rounded-full after:bg-white;
+    @apply motion-safe:after:transition-opacity motion-safe:after:duration-200;
   }
 
   details[open] summary > span[aria-hidden] {
-    @apply after:hidden;
+    @apply after:opacity-0;
   }
 }
 
@@ -139,6 +161,43 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
 
 [data-article-body] > [data-blockforge-block-type="SPACER"]:has([data-article-line-space]) + [data-blockforge-block-type="IMAGE_GALLERY"] section {
   @apply mt-0;
+}
+
+[data-presentation="tablepress"][data-variant="article"] {
+  --site-tablepress-size: 18.24px;
+  --site-tablepress-text: #111;
+  --site-tablepress-divider: #00524f;
+  --site-tablepress-rule: #ddd;
+  --site-tablepress-stripe: #f9f9f9;
+  --site-tablepress-hover: #f3f3f3;
+  --site-tablepress-header: #f3f3f3;
+  @apply mt-0 mb-5;
+
+  @media (width >= 922px) {
+    --site-tablepress-size: 20px;
+  }
+}
+
+[data-article-body] > [data-blockforge-block-type="TEXT"]:has([data-article-text] h2:last-child) {
+  &:has(+ [data-blockforge-block-type="TABLE"] [data-presentation="tablepress"]) [data-article-text] {
+    @apply pb-0;
+
+    h2:last-child {
+      @apply mt-0 mb-5 pt-0 pb-[5px] min-[545px]:pt-2.5;
+    }
+  }
+
+  + [data-blockforge-block-type="TABLE"] [data-presentation="tablepress"] {
+    @apply -mt-1;
+  }
+}
+
+[data-article-body] > [data-blockforge-block-type="CTA"]:has(+ [data-blockforge-block-type="TEXT"] + [data-blockforge-block-type="TABLE"] [data-presentation="tablepress"]) [data-article-button] {
+  @apply max-[544px]:px-0;
+
+  a {
+    @apply max-[544px]:w-3/4 max-[544px]:text-xs;
+  }
 }
 
 [data-article-prose="loose"] {

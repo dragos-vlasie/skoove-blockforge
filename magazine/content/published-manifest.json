@@ -1,7 +1,7 @@
 {
   "tenantId": "skoove-client",
   "siteId": "main",
-  "releaseId": "skoove-share-20261214-speed-v1",
-  "sha256": "43db3940c003e94626189befaccb0b193ec25242064511ea3a30022966f1c52c",
-  "bytes": 4957004
+  "releaseId": "skoove-share-20261214-speed-v1-contents-local-headers-song-components-footer-journey",
+  "sha256": "bd24f36263b5b3474d1ffb616f01bcf3f7a870c88efcd66cf73ca1577c5815ed",
+  "bytes": 5005280
 }
