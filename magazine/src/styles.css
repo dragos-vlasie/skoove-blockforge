@@ -3,7 +3,7 @@
 @source ".";
 
 :root {
-  --site-standard-article-weight: 900;
+  --site-standard-article-weight: 700;
   --site-standard-article-tracking: normal;
   --site-standard-article-line-height: 44px;
 }
@@ -53,6 +53,19 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
   @apply max-w-none;
 }
 
+[data-article-header]:not(:has(> figure)) h1 {
+  @apply text-[#103133]!;
+}
+
+[data-article-body] [data-article-text] > div {
+  a {
+    @apply font-normal! text-[#2ec39f]! no-underline! hover:underline!;
+  }
+  li::marker {
+    @apply font-normal text-[#103133];
+  }
+}
+
 /* Preserve the reading rhythm for WordPress rich text split into editable blocks. */
 [data-article-body] [data-article-text] > div {
   h2 {
@@ -92,6 +105,25 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
   }
 }
 
+[data-blockforge-block-type="FAQ"] section[data-presentation="minimal"] {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+      details::details-content {
+        interpolate-size: allow-keywords;
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+        transition: block-size 260ms ease, opacity 200ms ease, content-visibility 260ms allow-discrete;
+      }
+
+      details[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+      }
+    }
+  }
+}
+
 /* Match the Skoove article layout while keeping the SDK FAQ and CTA editable. */
 [data-article-body] > [data-blockforge-block-type="FAQ"] section[data-presentation="minimal"]:has(summary.flex) {
   @apply mt-0 mb-[2em] px-[15px] text-[18.24px] min-[545px]:px-0 min-[922px]:text-xl;
@@ -110,23 +142,6 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
 
   details > div {
     @apply min-w-0 max-w-none px-2.5 py-3 text-wrap wrap-anywhere leading-[36px] text-[var(--site-text)] min-[545px]:p-[15px];
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-      details::details-content {
-        interpolate-size: allow-keywords;
-        block-size: 0;
-        overflow: clip;
-        opacity: 0;
-        transition: block-size 260ms ease, opacity 200ms ease, content-visibility 260ms allow-discrete;
-      }
-
-      details[open]::details-content {
-        block-size: auto;
-        opacity: 1;
-      }
-    }
   }
 
   summary {
@@ -228,11 +243,19 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
   }
 
   li:not(:has(ul, ol)) {
-    @apply mb-2 ps-5;
+    @apply relative mb-2 ps-5;
 
     > p:first-child {
-      @apply -indent-5;
+      @apply indent-0;
     }
+  }
+
+  td & li > p:first-child > strong:first-child {
+    @apply absolute start-0 top-0 text-[20px] leading-[1.8] font-bold text-[#00514e];
+  }
+
+  td:nth-child(2) & li > p:first-child > strong:first-child {
+    @apply text-[#ff893d];
   }
 }
 

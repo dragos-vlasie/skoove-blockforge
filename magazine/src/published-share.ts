@@ -2,7 +2,8 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { parseContentGraph, resolvePublishedRoute } from "@blox-cms/sdk";
+import { prepareComparisonMarkers } from "./skoove/comparisonMarkers";
+import { restoreImportedFaqs, parseContentGraph, resolvePublishedRoute } from "@blox-cms/sdk";
 import type { PublishedPageProps } from "@blox-cms/sdk/next";
 import manifest from "../content/published-manifest.json";
 
@@ -62,6 +63,8 @@ export function getShareSnapshot() {
         return typeof href !== "string"
           || URL.parse(href, graph.site.siteUrl)?.searchParams.get("coupon") !== "7d-blog-npd";
       });
+      restoreImportedFaqs(document.blocks);
+      prepareComparisonMarkers(document.blocks);
       restoreEditorialCredits(document.blocks);
     }
     return { graph, sitemap: snapshot.sitemap };
