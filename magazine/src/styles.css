@@ -92,6 +92,51 @@ div:has(> [data-article-body] + [data-article-sidebar]) {
   }
 }
 
+/* Match the Skoove article layout while keeping the SDK FAQ and CTA editable. */
+[data-article-body] > [data-blockforge-block-type="FAQ"] section[data-presentation="minimal"]:has(summary.flex) {
+  @apply mt-0 mb-[2em] px-[15px] text-[18.24px] min-[545px]:px-0 min-[922px]:text-xl;
+
+  > div {
+    @apply max-w-none;
+  }
+
+  > div > div:has(> details) {
+    @apply border-t-0;
+  }
+
+  details {
+    @apply border-[#d5d8dc];
+  }
+
+  summary {
+    @apply gap-3 p-3 text-[18.24px] leading-none font-bold min-[545px]:p-[15px] min-[922px]:text-xl;
+  }
+
+  summary > span[aria-hidden] {
+    @apply relative mx-[0.1em] size-[0.8em] rotate-none rounded-full border-0 bg-[#2ec39f] text-transparent;
+    @apply before:absolute before:inset-x-[20%] before:top-1/2 before:h-[2px] before:-translate-y-1/2 before:rounded-full before:bg-white;
+    @apply after:absolute after:inset-y-[20%] after:left-1/2 after:w-[2px] after:-translate-x-1/2 after:rounded-full after:bg-white;
+  }
+
+  details[open] summary > span[aria-hidden] {
+    @apply after:hidden;
+  }
+}
+
+[data-article-body] > :has([data-skoove-vimeo]) + [data-blockforge-block-type="CTA"] [data-article-button] a {
+  @apply text-[15px] max-[544px]:w-[81%];
+}
+
+[data-article-body] > [data-blockforge-block-type="CTA"]:has([data-article-button]) + :has([data-article-text] hr:last-child) {
+  &:has(+ [data-blockforge-block-type="CUSTOM:SKOOVE_ARTICLE_AUTHOR"]) [data-article-text] hr:last-child {
+    @apply mt-5 mb-[27px] min-[545px]:mb-[30px];
+  }
+
+  & + [data-blockforge-block-type="CUSTOM:SKOOVE_ARTICLE_AUTHOR"] [data-skoove-author] {
+    @apply mt-0 border-t-0 pt-0;
+  }
+}
+
 [data-article-body] > [data-blockforge-block-type="SPACER"]:has([data-article-line-space]) + [data-blockforge-block-type="IMAGE_GALLERY"] section {
   @apply mt-0;
 }
